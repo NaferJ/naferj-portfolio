@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -258,6 +259,23 @@ export function CommandPalette() {
     }
   };
 
+  const optionIndexFromTarget = (target: EventTarget | null): number | null => {
+    if (!(target instanceof Element)) return null;
+    const option = target.closest<HTMLElement>(".palette-option");
+    const index = Number(option?.dataset.index);
+    return Number.isInteger(index) ? index : null;
+  };
+
+  const onListClick = (event: ReactMouseEvent<HTMLUListElement>) => {
+    const index = optionIndexFromTarget(event.target);
+    if (index !== null) runItem(filtered[index]);
+  };
+
+  const onListMouseOver = (event: ReactMouseEvent<HTMLUListElement>) => {
+    const index = optionIndexFromTarget(event.target);
+    if (index !== null) setActiveIndex(index);
+  };
+
   // Global Ctrl/Cmd+K toggle.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -297,6 +315,12 @@ export function CommandPalette() {
       onClick={(event) => {
         if (event.target === dialogRef.current) close();
       }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        }
+      }}
     >
       <div className="palette-panel">
         <div className="palette-input-row">
@@ -321,7 +345,7 @@ export function CommandPalette() {
           <kbd className="palette-kbd">esc</kbd>
         </div>
 
-        <ul ref={listRef} id="palette-listbox" role="listbox" className="palette-list">
+        <ul ref={listRef} id="palette-listbox" role="listbox" className="palette-list" onClick={onListClick} onMouseOver={onListMouseOver}>
           {filtered.length === 0 ? (
             <li className="palette-empty">{t("empty")}</li>
           ) : (
@@ -343,8 +367,6 @@ export function CommandPalette() {
                         aria-selected={active}
                         data-index={index}
                         className={`palette-option ${active ? "is-active" : ""}`}
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onClick={() => runItem(item)}
                       >
                         <span className="palette-option-icon">{item.icon}</span>
                         <span className="palette-option-label">{item.label}</span>

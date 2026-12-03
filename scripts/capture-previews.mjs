@@ -7,7 +7,26 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const origin = process.argv[2] ?? "http://localhost:3100";
-const debuggerUrl = process.argv[3] ?? "http://127.0.0.1:9223";
+
+function trustedDebuggerUrl(value) {
+  const parsed = new URL(value);
+  const localHost = ["localhost", "127.0.0.1", "::1"].includes(parsed.hostname);
+  const exactDedicatedEndpoint =
+    parsed.protocol === "http:" &&
+    localHost &&
+    parsed.port === "9223" &&
+    parsed.pathname === "/" &&
+    !parsed.username &&
+    !parsed.password &&
+    !parsed.search &&
+    !parsed.hash;
+  if (!exactDedicatedEndpoint) {
+    throw new Error(`debuggerUrl must be the dedicated local browser endpoint on port 9223: ${value}`);
+  }
+  return "http://127.0.0.1:9223";
+}
+
+const debuggerUrl = trustedDebuggerUrl(process.argv[3] ?? "http://127.0.0.1:9223");
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "public", "link-previews");
