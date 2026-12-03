@@ -1,36 +1,61 @@
 import type { Metadata } from "next";
-import { setRequestLocale, getTranslations } from "next-intl/server";
-import { SectionHeading } from "@/components/SectionHeading";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { LeaderRow } from "@/components/LeaderRow";
 import { SiteShell } from "@/components/SiteShell";
-import { WritingIndex } from "@/components/WritingIndex";
-import { getPosts } from "@/data/writing";
-import { getSiteUrl } from "@/data/site";
+import { formatDate, getPosts } from "@/data/writing";
+import { pageAlternates } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations("writing");
-  const siteUrl = getSiteUrl();
-  const path = `/${locale}/writing`;
   return {
     title: t("title"),
     description: t("description"),
-    alternates: { canonical: siteUrl ? path : undefined },
+    alternates: pageAlternates(locale, "/writing"),
   };
 }
 
-export default async function WritingPage({ params }: Readonly<{ params: Promise<{ locale: string }> }>) {
+export default async function WritingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("writing");
+  const posts = getPosts(locale);
+  const years = [...new Set(posts.map((post) => post.date.slice(0, 4)))];
 
   return (
-    <SiteShell locale={locale}>
-      <div className="flex items-end justify-between gap-4">
-        <SectionHeading id="writing-heading" icon="writing" as="h1">{t("title")}</SectionHeading>
+    <SiteShell sky="sub">
+      <div className="pt-9 sm:pt-10">
+        <header>
+          <h1 className="text-[26px] font-semibold tracking-tight text-fg">{t("title")}</h1>
+          <p className="mt-2.5 max-w-[52ch] text-[15px] leading-7 text-muted">{t("description")}</p>
+        </header>
+
+        {posts.length === 0 ? (
+          <p className="mt-12 text-[14px] text-muted">{t("empty")}</p>
+        ) : (
+          <div className="mt-12 space-y-12">
+            {years.map((year) => (
+              <section key={year}>
+                <h2 className="font-mono text-[11px] tracking-[0.14em] text-faint uppercase">{year}</h2>
+                <ul className="mt-4">
+                  {posts
+                    .filter((post) => post.date.startsWith(year))
+                    .map((post) => (
+                      <LeaderRow
+                        key={post.slug}
+                        to={`/writing/${post.slug}`}
+                        label={<span className="block min-w-0 truncate">{post.title}</span>}
+                        right={
+                          <span className="font-mono text-[11px]">{formatDate(post.date, locale)}</span>
+                        }
+                      />
+                    ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
-      <p className="mt-4 text-sm leading-7 text-neutral-400">{t("description")}</p>
-      <h2 className="sr-only">Articles</h2>
-      <WritingIndex posts={getPosts(locale)} locale={locale} />
     </SiteShell>
   );
 }

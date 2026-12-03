@@ -105,15 +105,33 @@ async function screenshot(name) {
   await writeFile(join(screenshots, `${name}.png`), Buffer.from(data, "base64"));
 }
 
+const pressKey = async (key, code, windowsVirtualKeyCode) => {
+  const text = key === "Enter" ? "\r" : undefined;
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code, windowsVirtualKeyCode, text });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode });
+};
+
 try {
   await send("Page.enable");
   await send("Runtime.enable");
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await send("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "prefers-reduced-motion", value: "reduce" },
+      { name: "prefers-color-scheme", value: "dark" },
+    ],
+  });
+
   const posts = getPosts();
-  const routes = [localizedPath(), localizedPath("/projects"), localizedPath("/experience"), localizedPath("/writing"), ...posts.map((post) => localizedPath(`/writing/${post.slug}`))];
+  const routes = [
+    localizedPath(),
+    localizedPath("/projects"),
+    localizedPath("/writing"),
+    ...posts.map((post) => localizedPath(`/writing/${post.slug}`)),
+  ];
   const links = new Set();
   const firstArticle = posts[0] ? localizedPath(`/writing/${posts[0].slug}`) : undefined;
   await viewport(1440, 1000);
+
   const checkRoute = async (route) => {
     assert.equal((await safeFetch(`${origin}${route}`)).status, 200, route);
     await navigate(route);
@@ -126,11 +144,20 @@ try {
     if (!site.indexable || sample) assert.match(state.robots ?? "", /noindex/, `${route}: indexing protection`);
     state.links.filter((link) => link.startsWith("/")).forEach((link) => links.add(link));
     console.log("PASS route", route, state.title);
-    if (route === localizedPath()) await screenshot("desktop");
+    if (route === localizedPath()) {
+      await screenshot("desktop");
+      assert.ok((await evaluate("document.querySelectorAll('canvas').length")) >= 2, "home renders sky and footer ASCII canvases");
+    }
     if (route === firstArticle) await screenshot("article");
     if (route === localizedPath("/writing")) await screenshot("writing");
   };
   await routes.reduce((chain, route) => chain.then(() => checkRoute(route)), Promise.resolve());
+
+  const experienceRedirect = await safeFetch(`${origin}${localizedPath("/experience")}`);
+  assert.equal(experienceRedirect.redirected, true, "/experience redirects");
+  assert.equal(new URL(experienceRedirect.url).pathname, localizedPath(), "/experience lands on the home page");
+  console.log("PASS /experience redirect");
+
   await [...links].reduce((chain, href) => chain.then(async () => {
     assert.equal((await safeFetch(new URL(href, origin))).status, 200, `internal link ${href}`);
   }), Promise.resolve());
@@ -138,49 +165,78 @@ try {
     assert.equal((await safeFetch(`${origin}${route}`)).status, 404, route);
   }), Promise.resolve());
   console.log("PASS internal links and missing-route 404s");
+
   await navigate(localizedPath());
-  await evaluate(`document.querySelector('nav[aria-label="Primary navigation"] a[href=${JSON.stringify(localizedPath("/writing"))}]').click()`);
-  await waitFor(`location.pathname === ${JSON.stringify(localizedPath("/writing"))}`);
-  await waitFor(`document.querySelector('nav[aria-label="Primary navigation"] a[aria-current="page"]').getAttribute('href') === ${JSON.stringify(localizedPath("/writing"))}`);
-  console.log("PASS navigation and writing link");
+
+  // Theme menu: three-state system/light/dark with persistence.
+  assert.equal(await evaluate("document.documentElement.dataset.theme"), "dark", "system theme resolves to emulated dark");
+  const themeButton = `document.querySelector('header button[aria-haspopup="menu"]')`;
+  assert.equal(await evaluate(`Boolean(${themeButton})`), true, "theme menu button exists");
+  await evaluate(`${themeButton}.click()`);
+  await waitFor(`Boolean(document.querySelector('[role="menu"]'))`);
+  await evaluate(`[...document.querySelectorAll('[role="menuitemradio"]')].find(b => b.textContent.trim() === 'Light').click()`);
+  await waitFor(`document.documentElement.dataset.theme === 'light'`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-theme')"), "light", "theme choice persisted");
+  assert.equal(await evaluate(`Boolean(document.querySelector('[role="menu"]'))`), false, "menu closes after selection");
+  await navigate(localizedPath());
+  assert.equal(await evaluate("document.documentElement.dataset.theme"), "light", "theme persists across reload");
+  await evaluate(`${themeButton}.click()`);
+  await waitFor(`Boolean(document.querySelector('[role="menu"]'))`);
+  await evaluate(`[...document.querySelectorAll('[role="menuitemradio"]')].find(b => b.textContent.trim() === 'System').click()`);
+  await waitFor(`document.documentElement.dataset.theme === 'dark'`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-theme')"), "system", "system choice persisted");
+  console.log("PASS theme menu states and persistence");
+
+  // Theme menu keyboard: focus, Enter opens, Escape closes and returns focus.
+  await evaluate(`${themeButton}.focus()`);
+  await pressKey("Enter", "Enter", 13);
+  await waitFor(`Boolean(document.querySelector('[role="menu"]'))`);
+  await pressKey("Escape", "Escape", 27);
+  await waitFor(`!document.querySelector('[role="menu"]') && document.activeElement === ${themeButton}`);
+  console.log("PASS theme menu keyboard access");
+
+  // Language switch keeps the visitor on the same path.
+  await evaluate(`document.querySelector('a[hrefLang="es"]').click()`);
+  await waitFor(`location.pathname === '/es' || location.pathname === '/es/'`);
+  assert.equal(await evaluate("document.documentElement.lang"), "es", "Spanish locale active");
+  await navigate("/es");
+  console.log("PASS language switch");
+
+  // Pause/play sky control in the footer.
+  await navigate(localizedPath());
+  const skyButton = `document.querySelector('footer button[aria-pressed]')`;
+  assert.equal(await evaluate(`Boolean(${skyButton})`), true, "sky toggle exists");
+  await evaluate(`${skyButton}.click()`);
+  await waitFor(`${skyButton}.getAttribute('aria-pressed') === 'true'`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-sky-paused')"), "1", "pause state persisted");
+  await evaluate(`${skyButton}.click()`);
+  await waitFor(`${skyButton}.getAttribute('aria-pressed') === 'false'`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-sky-paused')"), "0", "play state persisted");
+  console.log("PASS pause sky control");
+
+  // Skip link.
+  const skipResult = await evaluate(`(() => { const link = document.querySelector('.skip-link'); link.focus(); return { isActive: document.activeElement === link, href: link.getAttribute('href') }; })()`);
+  assert.equal(skipResult.isActive, true, "skip link receives focus");
+  assert.equal(skipResult.href, "#main-content", "skip link targets main content");
+  await pressKey("Enter", "Enter", 13);
+  await waitFor("document.activeElement.id === 'main-content'");
+  console.log("PASS skip link");
+
   const checkViewport = async (width) => {
     await viewport(width, 900);
-    const routesAtWidth = [localizedPath(), localizedPath("/projects"), localizedPath("/experience"), localizedPath("/writing"), ...(firstArticle ? [firstArticle] : [])];
+    const routesAtWidth = [localizedPath(), localizedPath("/projects"), localizedPath("/writing"), ...(firstArticle ? [firstArticle] : [])];
     await routesAtWidth.reduce((chain, route) => chain.then(async () => {
       await navigate(route);
       assert.equal(await evaluate("document.documentElement.scrollWidth > innerWidth"), false, `no overflow at ${width}: ${route}`);
-      const visible = await evaluate(`[...document.querySelectorAll('nav[aria-label="Primary navigation"] a')].every(a => { const rect = a.getBoundingClientRect(); return rect.width > 0 && rect.x >= 0 && rect.right <= innerWidth; })`);
-      assert.equal(visible, true, `navigation visible at ${width}: ${route}`);
+      const chrome = await evaluate(`(() => { const header = document.querySelector('header').getBoundingClientRect(); const wordmark = document.querySelector('header a').getBoundingClientRect(); const theme = document.querySelector('header button').getBoundingClientRect(); return header.width <= innerWidth && wordmark.x >= 0 && theme.right <= innerWidth; })()`);
+      assert.equal(chrome, true, `top bar fits at ${width}: ${route}`);
       if (width === 375 && route === localizedPath()) await screenshot("mobile");
     }), Promise.resolve());
     console.log("PASS viewport", width);
   };
-  await [320, 375, 768, 1024].reduce((chain, width) => chain.then(() => checkViewport(width)), Promise.resolve());
-  await viewport(1440, 1000);
-  await navigate(localizedPath());
-  const skipResult = await evaluate(`(() => { const link = document.querySelector('.skip-link'); link.focus(); return { isActive: document.activeElement === link, href: link.getAttribute('href') }; })()`);
-  assert.equal(skipResult.isActive, true, "skip link receives focus");
-  assert.equal(skipResult.href, "#main-content", "skip link targets main content");
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
-  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
-  await waitFor("document.activeElement.id === 'main-content'");
-  if (await evaluate("document.querySelectorAll('#contributions button').length")) {
-    const panelToggle = `document.querySelector('#contributions button[aria-controls="top-contributions-content"]')`;
-    assert.equal(await evaluate(`Boolean(${panelToggle})`), true);
-    await evaluate(`${panelToggle}.focus()`);
-    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
-    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
-    await waitFor(`${panelToggle}.getAttribute('aria-expanded') === 'true'`);
-    const panel = await evaluate(`({ text: document.querySelector('#top-contributions-content').textContent, items: document.querySelectorAll('#top-contributions-content li a').length })`);
-    assert.equal(panel.text.includes('Top repository activity is unavailable right now. Refresh the page to try again.') || panel.items > 0, true);
-    assert.equal(await evaluate(`document.querySelectorAll('#contributions button[tabindex="0"]').length`), 1);
-    await evaluate(`document.querySelector('#contributions button[tabindex="0"]').focus()`);
-    const before = await evaluate("document.activeElement.getAttribute('aria-label')");
-    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
-    assert.notEqual(await evaluate("document.activeElement.getAttribute('aria-label')"), before);
-  }
-  console.log("PASS skip link and keyboard contribution navigation");
-  assert.equal((await safeFetch(`${origin}/opengraph-image`)).headers.get("content-type"), "image/png");
+  await [320, 375, 768, 1024, 1440].reduce((chain, width) => chain.then(() => checkViewport(width)), Promise.resolve());
+
+  assert.equal((await safeFetch(`${origin}/en/opengraph-image`)).headers.get("content-type"), "image/png");
   if (!site.indexable || !site.url) assert.match(await safeFetch(`${origin}/robots.txt`).then((response) => response.text()), /Disallow: \//);
   assert.equal((await safeFetch(`${origin}/sitemap.xml`)).status, 200);
   assert.deepEqual(exceptions, []);

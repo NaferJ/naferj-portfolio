@@ -32,8 +32,14 @@ npm run build
 ## Structure
 
 ```text
-src/app/                         Next.js routes, layouts, and styles
+src/app/                         Next.js routes, layouts, metadata, and styles
+src/components/                  Server and client components
+src/data/                        Typed content: site, projects, experience, writing, AI agents
+src/i18n/                        next-intl routing and navigation helpers
+src/lib/                         ASCII sky renderer, GitHub fetcher, theme and SEO helpers
+messages/                        English and Spanish UI copy, including project case studies
 public/                          Static portfolio assets
+tests/                           Content, GitHub parser, and browser smoke tests
 .ai/                             Planning principles and handoff templates
 .devin/rules/                    Devin repository rules
 .github/ISSUE_TEMPLATE/          Issue templates
@@ -48,9 +54,11 @@ The site works without a CMS. Personal content lives in these files:
 
 | File | Edit here |
 | --- | --- |
-| `src/data/site.ts` | Name, biography, avatar, focus areas, contact details, navigation, production URL |
-| `src/data/projects.ts` | Project names, descriptions, technology stacks, optional live links, and case studies |
-| `src/data/experience.ts` | Companies, roles, dates, and logos |
+| `src/data/site.ts` | Name, biography, avatar, contact details, current work, production URL |
+| `src/data/projects.ts` | Project slugs, types, years, stacks, icons, links, and preview images |
+| `messages/*.json` (`projectCopy`) | Project names, descriptions, and case-study sections in English and Spanish |
+| `src/data/experience.ts` | Companies, roles, dates, logos, and linked project slugs |
+| `src/data/ai-agents.ts` | "How I work" items with live/building status |
 | `src/data/writing.ts` | Articles, dates, topics, and external publications |
 
 Project and article detail pages are generated from each entry's `slug`. Keep slugs unique and use lowercase words separated by hyphens. Dates use `YYYY-MM-DD`.
@@ -72,7 +80,7 @@ Add a post to `posts` in `src/data/writing.ts`. The article body supports paragr
 4. Set `site.indexable` to `true` when your content is ready. Until then, the whole template requests no indexing and the sitemap is empty. Sample detail pages stay excluded even after launch.
 5. Run the verification commands, then build/deploy with the standard Next.js workflow. The generated social image and favicon already match the site design.
 
-The GitHub graph is optional. `.env.example` lists its settings; never put a real token in source control. Public activity can render without a token, repository details need a server-side token, and upstream failures show a fallback rather than breaking the site.
+The GitHub activity graph is optional and needs no credentials: the public contributions page is fetched server-side and revalidated every six hours. Set `GITHUB_USERNAME` in `.env` to chart a different account. Upstream failures render a fallback link instead of breaking the page.
 
 ## Regression checks
 

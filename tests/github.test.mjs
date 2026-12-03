@@ -2,117 +2,94 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
 const originalFetch = globalThis.fetch;
-afterEach(() => { globalThis.fetch = originalFetch; });
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
 
-const calendar = `<div data-from="2026-01-01 00:00:00 UTC" data-to="2026-09-10 00:00:00 UTC"><td data-ix="36" data-date="2026-09-10"></td><tool-tip>3 contributions on September 10th.</tool-tip></div>`;
+const cell = (date, tooltip) =>
+  `<td data-ix="1" data-date="${date}"></td><tool-tip>${tooltip}</tool-tip>`;
 
-delete process.env.GITHUB_TOKEN;
-const withoutToken = await import("../src/lib/github.ts?without-token");
-process.env.GITHUB_TOKEN = "test-placeholder-not-a-real-token";
-const withToken = await import("../src/lib/github.ts?with-token");
-delete process.env.GITHUB_TOKEN;
+const calendar = `<div data-from="2026-01-01 00:00:00 UTC" data-to="2026-09-10 00:00:00 UTC">${[
+  cell("2026-09-07", "No contributions on September 7th."),
+  cell("2026-09-08", "3 contributions on September 8th."),
+  cell("2026-09-09", "1 contribution on September 9th."),
+  cell("2026-09-10", "12 contributions on September 10th."),
+].join("")}</div>`;
 
-test("public activity remains available without a token", async () => {
-  globalThis.fetch = async () => new Response(calendar);
-  const result = await withoutToken.getContributions();
+test("contribution page markup is parsed into weeks, days, and levels", async () => {
+  globalThis.fetch = async (url, options) => {
+    assert.ok(url.includes("/users/NaferJ/contributions"));
+    assert.ok(options?.next?.revalidate > 0);
+    assert.ok(options?.signal instanceof AbortSignal);
+    return new Response(calendar);
+  };
+  const { getContributions } = await import("../src/lib/github.ts?parse-ok");
+  const result = await getContributions();
   assert.ok(result);
-  assert.equal(result.total, 3);
+  assert.equal(result.login, "NaferJ");
+  assert.equal(result.total, 16);
   assert.equal(result.from, "2026-01-01");
   assert.equal(result.to, "2026-09-10");
-  assert.equal(result.weeks.flatMap((week) => week.days).find((day) => day.date === "2026-09-10")?.count, 3);
+
+  const days = result.weeks.flatMap((week) => week.days);
+  const byDate = new Map(days.map((day) => [day.date, day]));
+  assert.equal(byDate.get("2026-09-07")?.count, 0);
+  assert.equal(byDate.get("2026-09-07")?.level, 0);
+  assert.equal(byDate.get("2026-09-08")?.count, 3);
+  assert.equal(byDate.get("2026-09-08")?.level, 1);
+  assert.equal(byDate.get("2026-09-09")?.count, 1);
+  assert.equal(byDate.get("2026-09-09")?.level, 1);
+  assert.equal(byDate.get("2026-09-10")?.count, 12);
+  assert.equal(byDate.get("2026-09-10")?.level, 4);
+
+  for (const week of result.weeks) {
+    assert.ok(week.days.length <= 7);
+    for (let i = 1; i < week.days.length; i++) {
+      const gap = (new Date(week.days[i].date).getTime() - new Date(week.days[i - 1].date).getTime()) / 86_400_000;
+      assert.equal(gap, 1);
+    }
+  }
+  assert.equal(days.at(-1)?.date, "2026-09-10");
 });
 
-test("repository lookup is unavailable without a token", async () => {
-  let requested = false;
-  globalThis.fetch = async () => {
-    requested = true;
-    throw new Error("Repository API should not be called without a token");
-  };
-  assert.equal(await withoutToken.getTopRepositories("owner", "2026-01-01", "2026-09-10"), null);
-  assert.equal(requested, false);
-});
-
-test("network failure returns an unavailable state instead of crashing the page", async () => {
-  globalThis.fetch = async () => { throw new Error("Simulated offline state"); };
-  assert.equal(await withoutToken.getContributions(), null);
-});
-
-test("unavailable or changed GitHub markup returns an unavailable state", async () => {
+test("non-OK responses return null instead of throwing", async () => {
   globalThis.fetch = async () => new Response("unavailable", { status: 503 });
-  assert.equal(await withoutToken.getContributions(), null);
+  const { getContributions } = await import("../src/lib/github.ts?non-ok");
+  assert.equal(await getContributions(), null);
+});
+
+test("malformed markup returns null instead of throwing", async () => {
   globalThis.fetch = async () => new Response("<html>Changed markup</html>");
-  assert.equal(await withoutToken.getContributions(), null);
+  const { getContributions } = await import("../src/lib/github.ts?malformed");
+  assert.equal(await getContributions(), null);
 });
 
-test("repository API outage returns null instead of crashing", async () => {
-  globalThis.fetch = async () => { throw new Error("Simulated repository API outage"); };
-  assert.equal(await withToken.getTopRepositories("owner", "2026-01-01", "2026-09-10"), null);
+test("markup without contribution cells returns null", async () => {
+  globalThis.fetch = async () =>
+    new Response('<div data-from="2026-01-01 00:00:00 UTC" data-to="2026-09-10 00:00:00 UTC"></div>');
+  const { getContributions } = await import("../src/lib/github.ts?empty-cells");
+  assert.equal(await getContributions(), null);
 });
 
-test("GraphQL error responses return null", async () => {
-  globalThis.fetch = async (url, options) => {
-    assert.equal(options.cache, "no-store");
-    assert.ok(options.signal instanceof AbortSignal);
-    return Response.json({ errors: [{ message: "Simulated GraphQL error" }] });
+test("network failure returns null instead of crashing the page", async () => {
+  globalThis.fetch = async () => {
+    throw new Error("Simulated offline state");
   };
-  assert.equal(await withToken.getTopRepositories("owner", "2026-01-01", "2026-09-10"), null);
+  const { getContributions } = await import("../src/lib/github.ts?offline");
+  assert.equal(await getContributions(), null);
 });
 
-test("repository aggregation never returns private repositories", async () => {
-  const repository = { name: "public-project", nameWithOwner: "owner/public-project", url: "https://github.com/owner/public-project", description: "Test fixture", isPrivate: false, stargazerCount: 2, primaryLanguage: null, owner: { login: "owner", avatarUrl: "https://github.com/owner.png" } };
-  globalThis.fetch = async (url, options) => {
-    assert.equal(options.cache, "no-store");
-    assert.ok(options.signal instanceof AbortSignal);
-    return Response.json({ data: { user: { login: "owner", contributionsCollection: {
-      commitContributionsByRepository: [
-        { repository, contributions: { totalCount: 3 } },
-        { repository: { ...repository, isPrivate: true, nameWithOwner: "owner/private-project" }, contributions: { totalCount: 100 } },
-      ],
-      pullRequestContributionsByRepository: [{ repository, contributions: { totalCount: 2 } }],
-      pullRequestReviewContributionsByRepository: [],
-      issueContributionsByRepository: [],
-    } } } });
-  };
-  const result = await withToken.getTopRepositories("owner", "2026-01-01", "2026-09-10");
-  assert.ok(result);
-  assert.equal(result.length, 1);
-  assert.equal(result[0].fullName, "owner/public-project");
-  assert.equal(result[0].contributions, 5);
-});
-
-test("empty contribution collections return an empty list", async () => {
-  globalThis.fetch = async (url, options) => {
-    assert.equal(options.cache, "no-store");
-    assert.ok(options.signal instanceof AbortSignal);
-    return Response.json({ data: { user: { login: "owner", contributionsCollection: {
-      commitContributionsByRepository: [],
-      pullRequestContributionsByRepository: [],
-      pullRequestReviewContributionsByRepository: [],
-      issueContributionsByRepository: [],
-    } } } });
-  };
-  assert.deepEqual(await withToken.getTopRepositories("owner", "2026-01-01", "2026-09-10"), []);
-});
-
-test("repository lookup recovers after a failed fetch", async () => {
-  const repository = { name: "public-project", nameWithOwner: "owner/public-project", url: "https://github.com/owner/public-project", description: "Test fixture", isPrivate: false, stargazerCount: 2, primaryLanguage: null, owner: { login: "owner", avatarUrl: "https://github.com/owner.png" } };
-  let attempts = 0;
-  globalThis.fetch = async (url, options) => {
-    attempts += 1;
-    assert.equal(options.cache, "no-store");
-    assert.ok(options.signal instanceof AbortSignal);
-    if (attempts === 1) throw new Error("Simulated repository API outage");
-    return Response.json({ data: { user: { login: "owner", contributionsCollection: {
-      commitContributionsByRepository: [{ repository, contributions: { totalCount: 3 } }],
-      pullRequestContributionsByRepository: [],
-      pullRequestReviewContributionsByRepository: [],
-      issueContributionsByRepository: [],
-    } } } });
-  };
-  assert.equal(await withToken.getTopRepositories("owner", "2026-01-01", "2026-09-10"), null);
-  const result = await withToken.getTopRepositories("owner", "2026-01-01", "2026-09-10");
-  assert.ok(result);
-  assert.equal(result.length, 1);
-  assert.equal(result[0].fullName, "owner/public-project");
-  assert.equal(attempts, 2);
+test("GITHUB_USERNAME overrides the default login", async () => {
+  process.env.GITHUB_USERNAME = "octocat-test";
+  try {
+    globalThis.fetch = async (url) => {
+      assert.ok(url.includes("/users/octocat-test/contributions"));
+      return new Response(calendar);
+    };
+    const { getContributions } = await import("../src/lib/github.ts?custom-user");
+    const result = await getContributions();
+    assert.equal(result?.login, "octocat-test");
+  } finally {
+    delete process.env.GITHUB_USERNAME;
+  }
 });

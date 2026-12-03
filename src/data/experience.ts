@@ -10,6 +10,8 @@ export type Experience = {
   roles: ExperienceRole[];
   href?: string;
   previewImage?: string;
+  projects?: string[];
+  current?: boolean;
 };
 
 type Localized<T> = { en: T; es: T };
@@ -38,6 +40,8 @@ const experienceData: ExperienceSource[] = [
     logo: "/logos/talently-lab.png",
     href: "https://talentlylab.com.ar/",
     previewImage: "/previews/talentlylab.png",
+    projects: ["ecobite"],
+    current: true,
     period: period("Oct 2026", "Present"),
     roles: [
       role(
@@ -52,6 +56,7 @@ const experienceData: ExperienceSource[] = [
     company: "Poxyram Studio",
     logo: "/logos/poxyram.svg",
     href: "https://www.instagram.com/poxyram/",
+    projects: ["poxyram"],
     period: period("Jun 2026", "Aug 2026"),
     roles: [role("Backend Engineer · Contract", "Ingeniero de backend · Contrato", "Jun 2026", "Aug 2026")],
   },
@@ -59,6 +64,7 @@ const experienceData: ExperienceSource[] = [
     company: "RedLink Agency",
     logo: "/logos/redlink.png",
     href: "https://www.redlinkagency.com/",
+    projects: ["redlink-agency"],
     period: period("Apr 2026", "Jun 2026"),
     roles: [
       role(

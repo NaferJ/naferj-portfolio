@@ -1,35 +1,46 @@
 {
   "nav": {
-    "overview": "Overview",
-    "experience": "Experience",
-    "projects": "Projects",
-    "writing": "Writing",
     "switchLanguage": "Switch language to Español"
   },
-  "intro": {
-    "title": "Full stack developer",
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "opensInNewTab": "(opens in a new tab)",
+    "sectionAnchor": "Link to this section"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "hero": {
+    "role": "Full stack developer",
     "intro": "Full stack developer who builds end to end — from database to deployment, plus the occasional side project.",
     "currentWorkPrefix": "Currently a backend engineer at",
     "currentWorkDescription": "building the API, database, and developer portal for a sustainable food-delivery platform.",
-    "previouslyAt": "Previously at",
-    "currentWorkPreviewTitle": "Talently Lab",
-    "currentWorkPreviewDescription": "Tech training company — the team behind EcoBite.",
-    "headlinePrefix": "Building",
-    "headlineSuffix": "and bringing ideas to life"
+    "contact": "You can reach me on <github>GitHub</github>, <x>X</x>, <instagram>Instagram</instagram> and <linkedin>LinkedIn</linkedin>, or by <email>email</email>."
   },
   "sections": {
+    "collections": "Collections",
+    "journey": "Journey",
     "projects": "Projects",
-    "projectsDescription": "The most recent things I've built.",
-    "viewAll": "View all",
-    "aiAgents": "AI & Agents",
-    "writing": "Writing"
+    "howIWork": "How I work",
+    "activity": "Activity",
+    "writing": "Latest writing"
+  },
+  "collections": {
+    "projects": "Projects",
+    "projectsDescription": "All work with case studies",
+    "writing": "Writing",
+    "writingDescription": "Notes on building",
+    "github": "GitHub",
+    "githubDescription": "Activity and profile"
   },
   "projects": {
+    "title": "Projects",
+    "description": "APIs, stores, and tools built end to end — with the case studies behind them.",
     "allProjects": "All projects",
-    "year": "Year",
-    "builtWith": "Built with",
     "visitProject": "Visit project",
-    "exploreOthers": "Explore the other projects",
     "sampleNotice": "This is an editable example, not a shipped project. Replace the name, stack, and case study with your own work.",
     "empty": "New work will appear here soon."
   },
@@ -78,58 +89,37 @@
       ]
     }
   },
+  "activity": {
+    "total": "{count} contributions in the last year",
+    "less": "Less",
+    "more": "More",
+    "profile": "GitHub profile",
+    "fallback": "The live activity graph is taking a break. You can still explore my repositories and recent work on GitHub."
+  },
   "writing": {
     "title": "Writing",
     "description": "Notes on software, building useful things, and learning in public.",
     "allWriting": "All writing",
     "empty": "New writing will appear here when it's ready.",
-    "nothingPublished": "Nothing published yet."
-  },
-  "writingRail": {
-    "title": "Writing",
-    "description": "Articles, notes, and things learned along the way.",
-    "recentWriting": "Recent writing",
-    "allWriting": "All writing",
-    "workInProgress": "A work in progress.",
-    "byDesign": "By design.",
-    "empty": "The next note is still taking shape."
+    "nothingPublished": "Nothing published yet.",
+    "publications": "Publications"
   },
   "article": {
     "back": "Back",
-    "published": "Published",
     "minRead": "min read",
     "keepReading": "Keep reading",
     "thanksForReading": "Thanks for reading.",
-    "backToTop": "Back to top",
     "sampleNotice": "This is sample content for the portfolio template, not a previously published article. Replace it with your own writing before launch."
   },
-  "experience": {
-    "title": "Experience",
-    "description": "My work so far."
-  },
-  "contributions": {
-    "onGitHub": "On GitHub",
-    "contributionsIn": "{count} contributions in {year}",
-    "viewProfile": "View profile",
-    "activity": "{year} activity",
-    "less": "Less",
-    "more": "More",
-    "topRepositories": "Top repositories",
-    "repositoriesUnavailable": "Top repository activity is unavailable right now. Refresh the page to try again.",
-    "noRepositories": "No public repository activity was found for this period.",
-    "fallback": "The live activity graph is taking a break. You can still explore my repositories and recent work on GitHub."
-  },
-  "preview": {
-    "pullRequest": "Pull request #{number}",
-    "issue": "Issue #{number}",
-    "compare": "Compare {range}",
-    "inRepo": "in {repo}",
-    "repository": "Repository",
-    "externalLink": "External link",
-    "opensInNewTab": "(opens in a new tab)"
+  "sky": {
+    "pause": "Pause sky",
+    "play": "Play sky",
+    "credit": "sky drawn in ASCII from Star Guardian art"
   },
   "footer": {
-    "writing": "Writing"
+    "email": "Email",
+    "kofi": "Ko-fi",
+    "source": "Source"
   },
   "notFound": {
     "title": "Nothing here. Yet.",
