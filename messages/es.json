@@ -1,37 +1,63 @@
 {
   "nav": {
-    "overview": "Inicio",
-    "experience": "Experiencia",
-    "projects": "Proyectos",
-    "writing": "Escritos",
-    "switchLanguage": "Cambiar idioma a English"
+    "switchLanguage": "Cambiar idioma a English",
+    "commandPalette": "Paleta de comandos"
   },
-  "intro": {
-    "title": "Desarrollador full stack",
+  "a11y": {
+    "skipToContent": "Saltar al contenido",
+    "opensInNewTab": "(se abre en una pestaña nueva)",
+    "sectionAnchor": "Enlace a esta sección"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "hero": {
+    "role": "Desarrollador full stack",
     "intro": "Desarrollador full stack que construye de extremo a extremo — desde la base de datos hasta el despliegue, más algún proyecto paralelo de vez en cuando.",
     "currentWorkPrefix": "Actualmente ingeniero de backend en",
     "currentWorkDescription": "construyendo la API, la base de datos y el portal para desarrolladores de una plataforma de delivery de comida sustentable.",
-    "previouslyAt": "Antes en",
-    "currentWorkPreviewTitle": "Talently Lab",
-    "currentWorkPreviewDescription": "Empresa de formación en tecnología — el equipo detrás de EcoBite.",
-    "headlinePrefix": "Construyendo",
-    "headlineSuffix": "y dando vida a las ideas"
+    "contact": "Puedes escribirme en <github>GitHub</github>, <x>X (Twitter)</x>, <instagram>Instagram</instagram> y <linkedin>LinkedIn</linkedin>, o por <email>correo</email>.",
+    "copyEmail": "Copiar dirección de correo",
+    "emailCopied": "Correo copiado"
   },
   "sections": {
+    "collections": "Colecciones",
+    "experience": "Experiencia",
     "projects": "Proyectos",
-    "projectsDescription": "Lo más reciente que he construido.",
-    "viewAll": "Ver todo",
-    "aiAgents": "IA y agentes",
-    "writing": "Escritos"
+    "howIWork": "Cómo trabajo",
+    "activity": "Actividad",
+    "writing": "Escritos recientes"
+  },
+  "collections": {
+    "projects": "Proyectos",
+    "projectsDescription": "Todo el trabajo con casos de estudio",
+    "writing": "Escritos",
+    "writingDescription": "Notas sobre desarrollo",
+    "github": "GitHub",
+    "githubDescription": "Actividad y perfil"
   },
   "projects": {
+    "title": "Proyectos",
+    "description": "APIs, tiendas y herramientas construidas de extremo a extremo, con los casos de estudio detrás.",
     "allProjects": "Todos los proyectos",
-    "year": "Año",
-    "builtWith": "Construido con",
     "visitProject": "Visitar proyecto",
-    "exploreOthers": "Explorar los otros proyectos",
+    "viewLabel": "Vista de proyectos",
+    "viewList": "Lista",
+    "viewGrid": "Cuadrícula",
     "sampleNotice": "Este es un ejemplo editable, no un proyecto publicado. Reemplaza el nombre, el stack y el caso de estudio con tu propio trabajo.",
     "empty": "Nuevo trabajo aparecerá aquí pronto."
+  },
+  "toolkit": {
+    "title": "Herramientas",
+    "design": "Diseño",
+    "build": "Desarrollo",
+    "style": "Estilos",
+    "data": "Datos",
+    "ship": "Despliegue",
+    "ai": "IA"
   },
   "projectCopy": {
     "ecobite": {
@@ -78,58 +104,92 @@
       ]
     }
   },
+  "experience": {
+    "now": "Actual",
+    "visit": "Visitar",
+    "caseStudy": "Caso de estudio",
+    "website": "Sitio web"
+  },
+  "activity": {
+    "total": "{count} contribuciones en el último año",
+    "cell": "{count, plural, one {# contribución} other {# contribuciones}} el {date}",
+    "less": "Menos",
+    "more": "Más",
+    "profile": "Perfil de GitHub",
+    "fallback": "El gráfico de actividad en vivo está tomando un descanso. Todavía puedes explorar mis repositorios y trabajo reciente en GitHub."
+  },
   "writing": {
     "title": "Escritos",
     "description": "Notas sobre software, construir cosas útiles y aprender en público.",
     "allWriting": "Todos los escritos",
     "empty": "Nuevos escritos aparecerán aquí cuando estén listos.",
-    "nothingPublished": "Nada publicado todavía."
-  },
-  "writingRail": {
-    "title": "Escritos",
-    "description": "Artículos, notas y cosas aprendidas en el camino.",
-    "recentWriting": "Escritos recientes",
-    "allWriting": "Todos los escritos",
-    "workInProgress": "Un trabajo en progreso.",
-    "byDesign": "Por diseño.",
-    "empty": "La próxima nota todavía está tomando forma."
+    "nothingPublished": "Nada publicado todavía.",
+    "publications": "Publicaciones"
   },
   "article": {
     "back": "Atrás",
-    "published": "Publicado",
     "minRead": "min de lectura",
     "keepReading": "Seguir leyendo",
     "thanksForReading": "Gracias por leer.",
-    "backToTop": "Volver arriba",
     "sampleNotice": "Este es contenido de muestra para la plantilla del portafolio, no un artículo previamente publicado. Reemplázalo con tu propia escritura antes del lanzamiento."
   },
-  "experience": {
-    "title": "Experiencia",
-    "description": "Mi trabajo hasta ahora."
-  },
-  "contributions": {
-    "onGitHub": "En GitHub",
-    "contributionsIn": "{count} contribuciones en {year}",
-    "viewProfile": "Ver perfil",
-    "activity": "Actividad de {year}",
-    "less": "Menos",
-    "more": "Más",
-    "topRepositories": "Repositorios principales",
-    "repositoriesUnavailable": "La actividad de los repositorios principales no está disponible en este momento. Actualiza la página para volver a intentarlo.",
-    "noRepositories": "No se encontró actividad en repositorios públicos durante este período.",
-    "fallback": "El gráfico de actividad en vivo está tomando un descanso. Todavía puedes explorar mis repositorios y trabajo reciente en GitHub."
-  },
-  "preview": {
-    "pullRequest": "Pull request #{number}",
-    "issue": "Issue #{number}",
-    "compare": "Comparar {range}",
-    "inRepo": "en {repo}",
-    "repository": "Repositorio",
-    "externalLink": "Enlace externo",
-    "opensInNewTab": "(se abre en una pestaña nueva)"
+  "sky": {
+    "pause": "Pausar cielo",
+    "play": "Reanudar cielo",
+    "credit": "cielo dibujado en ASCII a partir de arte de Star Guardian"
   },
   "footer": {
-    "writing": "Escritos"
+    "email": "Correo",
+    "kofi": "Ko-fi",
+    "source": "Fuente",
+    "lastUpdated": "Última actualización {date}"
+  },
+  "social": {
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "x": "X (Twitter)",
+    "instagram": "Instagram",
+    "kofi": "Ko-fi",
+    "email": "Correo"
+  },
+  "sound": {
+    "label": "Sonidos",
+    "mute": "Silenciar sonidos",
+    "unmute": "Activar sonidos"
+  },
+  "palette": {
+    "placeholder": "Escribe un comando o busca…",
+    "empty": "No se encontraron resultados.",
+    "groups": {
+      "pages": "Páginas",
+      "projects": "Proyectos",
+      "writing": "Escritos",
+      "links": "Enlaces",
+      "actions": "Acciones"
+    },
+    "pages": {
+      "home": "Inicio",
+      "projects": "Proyectos",
+      "writing": "Escritos"
+    },
+    "actions": {
+      "themeSystem": "Tema: Sistema",
+      "themeLight": "Tema: Claro",
+      "themeDark": "Tema: Oscuro",
+      "muteSounds": "Silenciar sonidos",
+      "unmuteSounds": "Activar sonidos",
+      "switchLanguage": "Cambiar idioma",
+      "copyEmail": "Copiar dirección de correo"
+    },
+    "hints": {
+      "navigate": "navegar",
+      "select": "seleccionar",
+      "close": "cerrar"
+    }
+  },
+  "linkPreview": {
+    "mailHint": "Abre tu aplicación de correo",
+    "profileOn": "Perfil en {platform}"
   },
   "notFound": {
     "title": "Nada aquí. Todavía.",

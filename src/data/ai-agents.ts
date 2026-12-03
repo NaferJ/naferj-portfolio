@@ -3,6 +3,7 @@ export type AgentItem = {
   href?: string;
   description: string;
   status: string;
+  statusKind: "live" | "building";
   sample?: boolean;
   preview?: { title?: string; description?: string; image?: string };
 };
@@ -14,6 +15,7 @@ export const agentItemsEn: AgentItem[] = [
     description:
       "Devin Desktop is my IDE, paired with different models depending on the task — SWE-2 High, Claude Opus 5.5, GPT Sol.",
     status: "Live",
+    statusKind: "live",
     preview: { title: "Devin", description: "The AI software engineer by Cognition.", image: "/previews/devin.png" },
   },
   {
@@ -21,6 +23,7 @@ export const agentItemsEn: AgentItem[] = [
     description:
       "AGENTS.md and templates standardize how agents work across repos — commits, PRs, issues.",
     status: "Building",
+    statusKind: "building",
   },
   {
     name: "Automated review gates",
@@ -28,6 +31,7 @@ export const agentItemsEn: AgentItem[] = [
     description:
       "SonarCloud, GitGuardian, lint, and typecheck gate every PR before merge.",
     status: "Live",
+    statusKind: "live",
     preview: { image: "/previews/pr-16.png" },
   },
 ];
@@ -39,6 +43,7 @@ export const agentItemsEs: AgentItem[] = [
     description:
       "Devin Desktop es mi IDE, emparejado con distintos modelos según la tarea: SWE-2 High, Claude Opus 5.5, GPT Sol.",
     status: "En uso",
+    statusKind: "live",
     preview: { title: "Devin", description: "El ingeniero de software con IA de Cognition.", image: "/previews/devin.png" },
   },
   {
@@ -46,6 +51,7 @@ export const agentItemsEs: AgentItem[] = [
     description:
       "AGENTS.md y las plantillas estandarizan cómo trabajan los agentes entre repositorios: commits, PRs e issues.",
     status: "En construcción",
+    statusKind: "building",
   },
   {
     name: "Controles de revisión automatizados",
@@ -53,6 +59,7 @@ export const agentItemsEs: AgentItem[] = [
     description:
       "SonarCloud, GitGuardian, lint y typecheck controlan cada PR antes de fusionarlo.",
     status: "En uso",
+    statusKind: "live",
     preview: { image: "/previews/pr-16.png" },
   },
 ];

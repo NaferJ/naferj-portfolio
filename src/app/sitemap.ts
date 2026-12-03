@@ -6,12 +6,7 @@ import { routing } from "@/i18n/routing";
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = getSiteUrl();
   if (!url || !site.indexable) return [];
-  const pages = [
-    "",
-    "experience",
-    "projects",
-    "writing",
-  ];
+  const pages = ["", "projects", "writing"];
   return [
     ...routing.locales.flatMap((locale) =>
       pages.map((page) => {
