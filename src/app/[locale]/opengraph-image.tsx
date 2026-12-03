@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { site } from "@/data/site";
-import { getSiteUrl } from "@/data/site";
+import { getSiteUrl, site } from "@/data/site";
 
 export const revalidate = 86400;
 export const alt = site.name;

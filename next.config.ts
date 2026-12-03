@@ -6,7 +6,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
-  async headers() {
+  headers() {
     return [
       {
         source: "/:locale(en|es)/:path*",
@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  async redirects() {
+  redirects() {
     return [
       {
         source: "/:locale(en|es)/experience",

@@ -5,13 +5,13 @@ import { AsciiSkyRenderer } from "@/lib/ascii-sky";
 import { getSkyPaused, subscribeSkyPaused } from "@/lib/sky-store";
 
 type AsciiSkyProps = {
-  className?: string;
-  imageSrc?: string;
-  focusX?: number;
-  focusY?: number;
-  zoom?: number;
-  drift?: boolean;
-  driftScale?: number;
+  readonly className?: string;
+  readonly imageSrc?: string;
+  readonly focusX?: number;
+  readonly focusY?: number;
+  readonly zoom?: number;
+  readonly drift?: boolean;
+  readonly driftScale?: number;
 };
 
 const FRAME_MS = 1000 / 24;
@@ -124,6 +124,7 @@ export function AsciiSky({ className, imageSrc, focusX, focusY, zoom, drift, dri
     <canvas
       ref={canvasRef}
       aria-hidden="true"
+      tabIndex={-1}
       className={`absolute inset-0 h-full w-full ${className ?? ""} ${shown ? "opacity-100" : "opacity-0"} transition-opacity duration-700`}
     />
   );

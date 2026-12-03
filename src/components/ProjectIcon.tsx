@@ -6,9 +6,9 @@ export function ProjectIcon({
   size = 18,
   className = "rounded",
 }: {
-  project: Project;
-  size?: number;
-  className?: string;
+  readonly project: Project;
+  readonly size?: number;
+  readonly className?: string;
 }) {
   if (!project.icon) return null;
   return (

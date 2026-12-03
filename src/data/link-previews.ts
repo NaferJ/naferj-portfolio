@@ -53,10 +53,16 @@ const SITE_PREVIEWS: Record<string, LinkPreview> = {
   },
 };
 
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+  return value.slice(0, end);
+}
+
 export function getLinkPreview(href: string): LinkPreview | null {
   const url = URL.parse(href);
   if (!url || !["https:", "http:"].includes(url.protocol)) return null;
   const host = url.hostname.replace(/^www\./, "");
-  const path = url.pathname.replace(/\/+$/, "").toLowerCase();
+  const path = trimTrailingSlashes(url.pathname).toLowerCase();
   return SITE_PREVIEWS[host + path] ?? null;
 }

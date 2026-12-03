@@ -149,34 +149,34 @@ export function CommandPalette() {
       });
     }
 
-    list.push({
-      id: "action-sound",
-      group: "actions",
-      label: muted ? tActions("unmuteSounds") : tActions("muteSounds"),
-      keywords: "sound sonido audio mute unmute silenciar",
-      icon: <BrandIcon name={muted ? "volumeX" : "volume"} className="size-3.5" />,
-      run: () => setSoundMuted(!isSoundMuted()),
-    });
-
-    list.push({
-      id: "action-language",
-      group: "actions",
-      label: `${tActions("switchLanguage")} (${otherLocale.toUpperCase()})`,
-      keywords: "language idioma english espanol es en",
-      icon: <BrandIcon name="globe" className="size-3.5" />,
-      run: () => router.replace(pathname, { locale: otherLocale }),
-    });
-
-    list.push({
-      id: "action-copy-email",
-      group: "actions",
-      label: tActions("copyEmail"),
-      keywords: "email correo mail copy copiar portapapeles clipboard",
-      icon: <BrandIcon name="copy" className="size-3.5" />,
-      run: () => {
-        void navigator.clipboard.writeText(site.email).then(() => playSound("copy"));
+    list.push(
+      {
+        id: "action-sound",
+        group: "actions",
+        label: muted ? tActions("unmuteSounds") : tActions("muteSounds"),
+        keywords: "sound sonido audio mute unmute silenciar",
+        icon: <BrandIcon name={muted ? "volumeX" : "volume"} className="size-3.5" />,
+        run: () => setSoundMuted(!isSoundMuted()),
       },
-    });
+      {
+        id: "action-language",
+        group: "actions",
+        label: `${tActions("switchLanguage")} (${otherLocale.toUpperCase()})`,
+        keywords: "language idioma english espanol es en",
+        icon: <BrandIcon name="globe" className="size-3.5" />,
+        run: () => router.replace(pathname, { locale: otherLocale }),
+      },
+      {
+        id: "action-copy-email",
+        group: "actions",
+        label: tActions("copyEmail"),
+        keywords: "email correo mail copy copiar portapapeles clipboard",
+        icon: <BrandIcon name="copy" className="size-3.5" />,
+        run: () => {
+          void navigator.clipboard.writeText(site.email).then(() => playSound("copy"));
+        },
+      },
+    );
 
     return list;
   }, [locale, muted, otherLocale, pathname, router, tActions, tCopy, tPages, tTheme]);
@@ -228,6 +228,16 @@ export function CommandPalette() {
     dialog.addEventListener("close", onClose);
     return () => dialog.removeEventListener("close", onClose);
   }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const onClick = (event: MouseEvent) => {
+      if (event.target === dialog) close();
+    };
+    dialog.addEventListener("click", onClick);
+    return () => dialog.removeEventListener("click", onClick);
+  }, [close]);
 
   // Keep the active option in range when the result list shrinks.
   const safeIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
@@ -319,15 +329,6 @@ export function CommandPalette() {
         event.preventDefault();
         close();
       }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) close();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          close();
-        }
-      }}
     >
       <div className="palette-panel">
         <div className="palette-input-row">
@@ -357,7 +358,7 @@ export function CommandPalette() {
             <li className="palette-empty">{t("empty")}</li>
           ) : (
             grouped.map(({ group, items: groupItems }) => (
-              <li key={group} role="presentation" className="palette-group">
+              <li key={group} className="palette-group">
                 <div className="palette-group-label" aria-hidden="true">
                   {tGroups(group)}
                 </div>

@@ -5,8 +5,8 @@ import { playSound, type SoundName } from "@/lib/sound";
 
 const SOUND_NAMES = new Set<SoundName>(["tap", "switchOn", "switchOff", "pop", "copy"]);
 
-function soundFor(element: Element): SoundName | null {
-  const override = element.getAttribute("data-sound");
+function soundFor(element: HTMLElement): SoundName | null {
+  const override = element.dataset.sound;
   if (override === "none") return null;
   if (override && SOUND_NAMES.has(override as SoundName)) return override as SoundName;
   return "tap";

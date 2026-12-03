@@ -3,7 +3,7 @@ import { LeaderRow } from "@/components/LeaderRow";
 import { Link } from "@/i18n/navigation";
 import { formatDate, getPosts } from "@/data/writing";
 
-export function WritingRows({ limit }: { limit?: number }) {
+export function WritingRows({ limit }: { readonly limit?: number }) {
   const t = useTranslations("writing");
   const locale = useLocale();
   const posts = getPosts(locale).slice(0, limit);

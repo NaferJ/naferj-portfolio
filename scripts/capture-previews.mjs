@@ -113,23 +113,40 @@ async function evaluate(expression) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function waitForPageLoad(timeoutMs = 20000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const state = await evaluate("document.readyState");
-      if (state === "complete") return;
-    } catch {
-      // Navigation may still be committing; keep polling.
-    }
-    await sleep(250);
+async function waitForPageLoad(timeoutMs = 20000, deadline = Date.now() + timeoutMs) {
+  if (Date.now() >= deadline) throw new Error("Page did not reach readyState complete");
+  try {
+    const state = await evaluate("document.readyState");
+    if (state === "complete") return;
+  } catch {
+    // Navigation may still be committing; keep polling.
   }
-  throw new Error("Page did not reach readyState complete");
+  await sleep(250);
+  return waitForPageLoad(timeoutMs, deadline);
 }
 
 await mkdir(outDir, { recursive: true });
 
 const failures = [];
+
+async function captureEntry(entry) {
+  try {
+    await send("Page.navigate", { url: entry.url });
+    await waitForPageLoad(entry.local ? 15000 : 25000);
+    await sleep(entry.local ? 2200 : 3000);
+    const { data } = await send("Page.captureScreenshot", {
+      format: "webp",
+      quality: 82,
+      clip: { x: 0, y: 0, width: 1280, height: 800, scale: 0.5 },
+    });
+    const file = join(outDir, `${entry.slug}.webp`);
+    await writeFile(file, Buffer.from(data, "base64"));
+    console.log(`PASS ${entry.slug} <- ${entry.url}`);
+  } catch (error) {
+    failures.push(entry.slug);
+    console.log(`FAIL ${entry.slug} <- ${entry.url}: ${error instanceof Error ? error.message : error}`);
+  }
+}
 
 try {
   await send("Page.enable");
@@ -152,24 +169,10 @@ try {
   await waitForPageLoad();
   await evaluate("localStorage.setItem('naferj-theme', 'dark'); true");
 
-  for (const entry of entries) {
-    try {
-      await send("Page.navigate", { url: entry.url });
-      await waitForPageLoad(entry.local ? 15000 : 25000);
-      await sleep(entry.local ? 2200 : 3000);
-      const { data } = await send("Page.captureScreenshot", {
-        format: "webp",
-        quality: 82,
-        clip: { x: 0, y: 0, width: 1280, height: 800, scale: 0.5 },
-      });
-      const file = join(outDir, `${entry.slug}.webp`);
-      await writeFile(file, Buffer.from(data, "base64"));
-      console.log(`PASS ${entry.slug} <- ${entry.url}`);
-    } catch (error) {
-      failures.push(entry.slug);
-      console.log(`FAIL ${entry.slug} <- ${entry.url}: ${error instanceof Error ? error.message : error}`);
-    }
-  }
+  await entries.reduce(
+    (previous, entry) => previous.then(() => captureEntry(entry)),
+    Promise.resolve(),
+  );
 } finally {
   socket.close();
 }

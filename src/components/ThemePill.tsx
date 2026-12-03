@@ -40,7 +40,7 @@ export function ThemePill() {
     applyThemeAnimated(next, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   };
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     const current = OPTIONS.findIndex((option) => option.value === choice);
     let next = -1;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
@@ -65,7 +65,6 @@ export function ThemePill() {
     <div
       role="radiogroup"
       aria-label={t("label")}
-      onKeyDown={onKeyDown}
       className="theme-pill relative flex items-center rounded-full border border-line bg-surface p-0.5"
     >
       <span
@@ -88,6 +87,7 @@ export function ThemePill() {
             tabIndex={checked ? 0 : -1}
             data-sound="none"
             data-icon={option.icon}
+            onKeyDown={onKeyDown}
             onClick={(event) => choose(option.value, event.currentTarget)}
             className={`theme-pill-option relative z-10 flex size-7 items-center justify-center rounded-full transition-colors duration-200 ${
               checked ? "text-fg" : "text-faint hover:text-muted"

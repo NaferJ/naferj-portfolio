@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 type SectionProps = {
-  label: string;
-  children: ReactNode;
-  className?: string;
-  action?: ReactNode;
+  readonly label: string;
+  readonly children: ReactNode;
+  readonly className?: string;
+  readonly action?: ReactNode;
 };
 
 export function Section({ label, children, className, action }: SectionProps) {

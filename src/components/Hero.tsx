@@ -11,10 +11,10 @@ function ContactLink({
   external,
   children,
 }: {
-  href: string;
-  icon: SocialIconName;
-  external: boolean;
-  children: ReactNode;
+  readonly href: string;
+  readonly icon: SocialIconName;
+  readonly external: boolean;
+  readonly children: ReactNode;
 }) {
   const t = useTranslations("a11y");
   return (
@@ -27,6 +27,31 @@ function ContactLink({
       {children}
       {external ? <span className="sr-only"> {t("opensInNewTab")}</span> : null}
     </a>
+  );
+}
+
+function renderGithubContact(chunks: ReactNode) {
+  return <ContactLink href={site.github} icon="github" external>{chunks}</ContactLink>;
+}
+
+function renderXContact(chunks: ReactNode) {
+  return <ContactLink href={site.twitter} icon="x" external>{chunks}</ContactLink>;
+}
+
+function renderInstagramContact(chunks: ReactNode) {
+  return <ContactLink href={site.instagram} icon="instagram" external>{chunks}</ContactLink>;
+}
+
+function renderLinkedinContact(chunks: ReactNode) {
+  return <ContactLink href={site.linkedin} icon="linkedin" external>{chunks}</ContactLink>;
+}
+
+function renderEmailContact(chunks: ReactNode) {
+  return (
+    <>
+      <ContactLink href={`mailto:${site.email}`} icon="mail" external={false}>{chunks}</ContactLink>
+      <CopyEmailButton />
+    </>
   );
 }
 
@@ -79,24 +104,11 @@ export function Hero() {
 
       <p className="hero-in mt-3 text-[15px] leading-7 text-muted" style={{ animationDelay: "340ms" }}>
         {t.rich("contact", {
-          github: (chunks) => (
-            <ContactLink href={site.github} icon="github" external>{chunks}</ContactLink>
-          ),
-          x: (chunks) => (
-            <ContactLink href={site.twitter} icon="x" external>{chunks}</ContactLink>
-          ),
-          instagram: (chunks) => (
-            <ContactLink href={site.instagram} icon="instagram" external>{chunks}</ContactLink>
-          ),
-          linkedin: (chunks) => (
-            <ContactLink href={site.linkedin} icon="linkedin" external>{chunks}</ContactLink>
-          ),
-          email: (chunks) => (
-            <>
-              <ContactLink href={`mailto:${site.email}`} icon="mail" external={false}>{chunks}</ContactLink>
-              <CopyEmailButton />
-            </>
-          ),
+          github: renderGithubContact,
+          x: renderXContact,
+          instagram: renderInstagramContact,
+          linkedin: renderLinkedinContact,
+          email: renderEmailContact,
         })}
       </p>
     </header>

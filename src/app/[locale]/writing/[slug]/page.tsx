@@ -10,7 +10,7 @@ import { getSiteUrl, site } from "@/data/site";
 import { pageAlternates, twitterHandle } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = { readonly params: Promise<{ locale: string; slug: string }> };
 
 function blockKey(block: ArticleBlock, index: number): string {
   if (block.type === "heading") return block.id;

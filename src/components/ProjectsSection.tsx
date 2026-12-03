@@ -7,7 +7,7 @@ import { ProjectIcon } from "@/components/ProjectIcon";
 import { BrandIcon } from "@/components/BrandIcon";
 import { LeaderRow } from "@/components/LeaderRow";
 import { Link } from "@/i18n/navigation";
-import { getProjects } from "@/data/projects";
+import { getProjects, type Project } from "@/data/projects";
 import {
   getProjectsView,
   getProjectsViewServer,
@@ -18,7 +18,27 @@ import {
 
 const VIEWS: ProjectsView[] = ["list", "grid"];
 
-function ProjectCard({ slug }: { slug: string }) {
+function ProjectCardPreview({ project }: { readonly project: Project }) {
+  if (project.preview) {
+    return (
+      <Image
+        src={project.preview.image}
+        alt=""
+        fill
+        sizes="(max-width: 480px) 100vw, 320px"
+        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+      />
+    );
+  }
+  if (!project.icon) return null;
+  return (
+    <span className="flex h-full items-center justify-center">
+      <ProjectIcon project={project} size={40} className="rounded-lg" />
+    </span>
+  );
+}
+
+function ProjectCard({ slug }: { readonly slug: string }) {
   const t = useTranslations("projectCopy");
   const tA11y = useTranslations("a11y");
   const project = getProjects().find((entry) => entry.slug === slug);
@@ -36,19 +56,7 @@ function ProjectCard({ slug }: { slug: string }) {
         className="proj-card group block rounded-xl border border-line bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-faint hover:shadow-[0_14px_36px_rgb(0_0_0/0.28)]"
       >
         <div className="relative aspect-[16/10] overflow-hidden rounded-t-[11px] bg-bg">
-          {project.preview ? (
-            <Image
-              src={project.preview.image}
-              alt=""
-              fill
-              sizes="(max-width: 480px) 100vw, 320px"
-              className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            />
-          ) : project.icon ? (
-            <span className="flex h-full items-center justify-center">
-              <ProjectIcon project={project} size={40} className="rounded-lg" />
-            </span>
-          ) : null}
+          <ProjectCardPreview project={project} />
         </div>
         <div className="flex items-center gap-2.5 px-3.5 pb-3.5 pt-3">
           <ProjectIcon project={project} />

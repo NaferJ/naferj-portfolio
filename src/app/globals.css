@@ -98,7 +98,12 @@ button {
   color: var(--fg);
   padding: 0.6rem 0.9rem;
   font-size: 0.8125rem;
-  transition: transform 160ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skip-link {
+    transition: transform 160ms ease;
+  }
 }
 
 .skip-link:focus-visible {
@@ -612,16 +617,18 @@ a:is(:hover, :focus-visible) .social-mark {
 
 /* ---------- theme pill ---------- */
 
-.theme-pill-option[data-icon="sun"][aria-checked="true"] svg {
-  animation: pill-sun 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-pill-option[data-icon="sun"][aria-checked="true"] svg {
+    animation: pill-sun 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-.theme-pill-option[data-icon="moon"][aria-checked="true"] svg {
-  animation: pill-moon 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
+  .theme-pill-option[data-icon="moon"][aria-checked="true"] svg {
+    animation: pill-moon 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-.theme-pill-option[data-icon="monitor"][aria-checked="true"] svg {
-  animation: pill-monitor 0.4s ease;
+  .theme-pill-option[data-icon="monitor"][aria-checked="true"] svg {
+    animation: pill-monitor 0.4s ease;
+  }
 }
 
 @keyframes pill-sun {

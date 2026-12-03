@@ -74,7 +74,7 @@ function monoFontStack(): string {
 }
 
 function clampByte(value: number): number {
-  return value < 0 ? 0 : value > 255 ? 255 : value;
+  return Math.min(255, Math.max(0, value));
 }
 
 function tintCell(r: number, g: number, b: number, out: Uint8Array, offset: number): void {
@@ -154,7 +154,7 @@ export class AsciiSkyRenderer {
   private sparklePhase: Float32Array = new Float32Array(0);
   private sparkleSpeed: Float32Array = new Float32Array(0);
 
-  private lumaLut = new Float32Array(256);
+  private readonly lumaLut = new Float32Array(256);
 
   constructor(canvas: HTMLCanvasElement, options: AsciiSkyOptions = {}) {
     this.canvas = canvas;
@@ -394,137 +394,169 @@ export class AsciiSkyRenderer {
     }
   }
 
-  renderFrame(timeSec: number, light: boolean): void {
-    if (!this.isReady || this.cols === 0 || this.rows === 0) return;
-    const { frame } = this.sampleAt(timeSec);
-    if (frame.data.length === 0) return;
-    this.blurLum();
-    const lum = this.lum;
-
+  private detectEdgesAndStars(): void {
     const cols = this.cols;
     const rows = this.rows;
-    const edge = this.edge;
-    const star = this.star;
-    edge.fill(-1);
-    star.fill(0);
+    const lum = this.lum;
+    this.edge.fill(-1);
+    this.star.fill(0);
 
     for (let y = 1; y < rows - 1; y++) {
       const rowBase = y * cols;
       for (let x = 1; x < cols - 1; x++) {
-        const i = rowBase + x;
-        const tl = lum[i - cols - 1];
-        const tc = lum[i - cols];
-        const tr = lum[i - cols + 1];
-        const ml = lum[i - 1];
-        const mr = lum[i + 1];
-        const bl = lum[i + cols - 1];
-        const bc = lum[i + cols];
-        const br = lum[i + cols + 1];
-        const gx = tr + 2 * mr + br - (tl + 2 * ml + bl);
-        const gy = bl + 2 * bc + br - (tl + 2 * tc + tr);
-        const mag = Math.sqrt(gx * gx + gy * gy) / 4;
-        const v = lum[i];
-        if (mag > EDGE_THRESHOLD && v > EDGE_LUMA_MIN) {
-          const angle = Math.atan2(gy, gx) + Math.PI / 2;
-          edge[i] = ((Math.round(angle / (Math.PI / 4)) % 4) + 4) % 4;
-        }
-        if (
-          v > STAR_LUMA_MIN &&
-          v > lum[i - 1] + 0.05 &&
-          v > lum[i + 1] + 0.05 &&
-          v > lum[i - cols] + 0.05 &&
-          v > lum[i + cols] + 0.05 &&
-          v > lum[i - cols - 1] + 0.05 &&
-          v > lum[i - cols + 1] + 0.05 &&
-          v > lum[i + cols - 1] + 0.05 &&
-          v > lum[i + cols + 1] + 0.05
-        ) {
-          star[i] = 1;
-        }
+        this.classifyCell(rowBase + x, cols, lum);
       }
     }
+  }
 
-    // Process the sampled colors, then write them back so the
-    // sample canvas doubles as the per-cell tint layer for source-in.
+  private classifyCell(i: number, cols: number, lum: Float32Array): void {
+    const tl = lum[i - cols - 1];
+    const tc = lum[i - cols];
+    const tr = lum[i - cols + 1];
+    const ml = lum[i - 1];
+    const mr = lum[i + 1];
+    const bl = lum[i + cols - 1];
+    const bc = lum[i + cols];
+    const br = lum[i + cols + 1];
+    const gx = tr + 2 * mr + br - (tl + 2 * ml + bl);
+    const gy = bl + 2 * bc + br - (tl + 2 * tc + tr);
+    const mag = Math.hypot(gx, gy) / 4;
+
+    if (mag > EDGE_THRESHOLD && lum[i] > EDGE_LUMA_MIN) {
+      const angle = Math.atan2(gy, gx) + Math.PI / 2;
+      this.edge[i] = ((Math.round(angle / (Math.PI / 4)) % 4) + 4) % 4;
+    }
+    if (this.isStarCell(i, cols, lum)) {
+      this.star[i] = 1;
+    }
+  }
+
+  private isStarCell(i: number, cols: number, lum: Float32Array): boolean {
+    const v = lum[i];
+    return (
+      v > STAR_LUMA_MIN &&
+      v > lum[i - 1] + 0.05 &&
+      v > lum[i + 1] + 0.05 &&
+      v > lum[i - cols] + 0.05 &&
+      v > lum[i + cols] + 0.05 &&
+      v > lum[i - cols - 1] + 0.05 &&
+      v > lum[i - cols + 1] + 0.05 &&
+      v > lum[i + cols - 1] + 0.05 &&
+      v > lum[i + cols + 1] + 0.05
+    );
+  }
+
+  // Process the sampled colors, then write them back so the
+  // sample canvas doubles as the per-cell tint layer for source-in.
+  private applyTint(frame: ImageData, light: boolean): void {
     const px = frame.data;
     const lut = light ? LIGHT_COLOR_LUT : COLOR_LUT;
-    for (let i = 0, o = 0; i < cols * rows; i++, o += 4) {
+    for (let i = 0, o = 0; i < this.cols * this.rows; i++, o += 4) {
       const li = (((px[o] >> 3) << 10) | ((px[o + 1] >> 3) << 5) | (px[o + 2] >> 3)) * 3;
       px[o] = lut[li];
       px[o + 1] = lut[li + 1];
       px[o + 2] = lut[li + 2];
       px[o + 3] = 255;
     }
-    const sctx = this.sampleCtx;
-    if (sctx) sctx.putImageData(frame, 0, 0);
+    if (this.sampleCtx) this.sampleCtx.putImageData(frame, 0, 0);
+  }
 
+  private sparklePulse(index: number, timeSec: number): number {
+    const phase = this.sparklePhase[index];
+    if (phase < 0) return 0;
+    return Math.pow(0.5 + 0.5 * Math.sin(timeSec * this.sparkleSpeed[index] + phase), 3);
+  }
+
+  private glyphSlotForCell(index: number, x: number, y: number, lum: Float32Array): number {
+    if (this.star[index]) {
+      return ((x * 31 + y * 17) & 3) === 0 ? SLOT_DOT : SLOT_PLUS;
+    }
+    if (this.edge[index] >= 0) {
+      return DIR_SLOTS[this.edge[index]];
+    }
+
+    const v = lum[index];
+    if (v < LUMA_FLOOR) return -1;
+    const d = Math.pow((v - LUMA_FLOOR) / (1 - LUMA_FLOOR), LUMA_GAMMA);
+    const rampIndex = Math.min(RAMP_SLOTS.length - 1, Math.floor(d * RAMP_SLOTS.length));
+    return RAMP_SLOTS[rampIndex];
+  }
+
+  // Twinkle cells are collected and painted in the accent color after the
+  // tint pass; every other glyph is painted white here.
+  private drawBaseGlyphs(timeSec: number, lum: Float32Array, twinkles: number[], atlas: HTMLCanvasElement): void {
     const ctx = this.ctx;
-    const atlas = this.atlas;
-    const twinkleAtlas = this.twinkleAtlas;
-    if (!atlas || !twinkleAtlas) return;
-
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
+    const cols = this.cols;
+    const rows = this.rows;
     const adv = this.advDev;
     const lh = this.lhDev;
     const tileW = this.tileW;
     const tileH = this.tileH;
-    const sparklePhase = this.sparklePhase;
-    const sparkleSpeed = this.sparkleSpeed;
-
-    // Twinkle cells are collected and painted in the accent color after the
-    // tint pass; every other glyph is painted white here.
-    const twinkles: number[] = [];
 
     for (let y = 0; y < rows; y++) {
       const dy = y * lh;
       const rowBase = y * cols;
       for (let x = 0; x < cols; x++) {
         const i = rowBase + x;
-        let slot = -1;
-
-        const phase = sparklePhase[i];
-        if (phase >= 0) {
-          const pulse = Math.pow(0.5 + 0.5 * Math.sin(timeSec * sparkleSpeed[i] + phase), 3);
-          if (pulse > 0.1) {
-            twinkles.push(i);
-            continue;
-          }
+        if (this.sparklePulse(i, timeSec) > 0.1) {
+          twinkles.push(i);
+          continue;
         }
 
-        if (star[i]) {
-          slot = ((x * 31 + y * 17) & 3) === 0 ? SLOT_DOT : SLOT_PLUS;
-        } else if (edge[i] >= 0) {
-          slot = DIR_SLOTS[edge[i]];
-        } else {
-          const v = lum[i];
-          if (v >= LUMA_FLOOR) {
-            const d = Math.pow((v - LUMA_FLOOR) / (1 - LUMA_FLOOR), LUMA_GAMMA);
-            const rampIndex = Math.min(RAMP_SLOTS.length - 1, Math.floor(d * RAMP_SLOTS.length));
-            slot = RAMP_SLOTS[rampIndex];
-          }
-        }
+        const slot = this.glyphSlotForCell(i, x, y, lum);
         if (slot < 0 || slot >= GLYPHS.length) continue;
-
         ctx.drawImage(atlas, slot * tileW, 0, tileW, tileH, x * adv, dy, adv, lh);
       }
     }
+  }
 
-    // Tint every glyph with its cell's processed artwork color.
+  // Tint every glyph with its cell's processed artwork color.
+  private compositeTint(): void {
+    const sampleCanvas = this.sampleCanvas;
+    if (!sampleCanvas) return;
+    const ctx = this.ctx;
     ctx.globalCompositeOperation = "source-in";
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.sampleCanvas as HTMLCanvasElement, 0, 0, this.canvas.width, this.canvas.height);
+    ctx.drawImage(sampleCanvas, 0, 0, this.canvas.width, this.canvas.height);
     ctx.globalCompositeOperation = "source-over";
     ctx.imageSmoothingEnabled = true;
+  }
+
+  private drawTwinkles(timeSec: number, twinkles: number[], twinkleAtlas: HTMLCanvasElement): void {
+    const ctx = this.ctx;
+    const cols = this.cols;
+    const adv = this.advDev;
+    const lh = this.lhDev;
+    const tileW = this.tileW;
+    const tileH = this.tileH;
 
     for (const i of twinkles) {
-      const phase = sparklePhase[i];
-      const pulse = Math.pow(0.5 + 0.5 * Math.sin(timeSec * sparkleSpeed[i] + phase), 3);
+      const pulse = this.sparklePulse(i, timeSec);
       if (pulse <= 0.1) continue;
       const x = i % cols;
-      const y = (i / cols) | 0;
+      const y = Math.trunc(i / cols);
       const tileIndex = pulse > 0.6 ? 1 : 0;
       ctx.drawImage(twinkleAtlas, tileIndex * tileW, 0, tileW, tileH, x * adv, y * lh, adv, lh);
     }
+  }
+
+  renderFrame(timeSec: number, light: boolean): void {
+    if (!this.isReady || this.cols === 0 || this.rows === 0) return;
+    const { frame } = this.sampleAt(timeSec);
+    if (frame.data.length === 0) return;
+
+    this.blurLum();
+    this.detectEdgesAndStars();
+    this.applyTint(frame, light);
+
+    const atlas = this.atlas;
+    const twinkleAtlas = this.twinkleAtlas;
+    if (!atlas || !twinkleAtlas) return;
+
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const twinkles: number[] = [];
+    this.drawBaseGlyphs(timeSec, this.lum, twinkles, atlas);
+    this.compositeTint();
+    this.drawTwinkles(timeSec, twinkles, twinkleAtlas);
   }
 }

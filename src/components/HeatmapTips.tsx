@@ -29,7 +29,7 @@ export function HeatmapTips() {
       }
       if (cell === current) return;
       current = cell;
-      const text = cell.getAttribute("data-tip") ?? "";
+      const text = cell.dataset.tip ?? "";
       tip.textContent = text;
       const rect = cell.getBoundingClientRect();
       tip.classList.add("is-visible");

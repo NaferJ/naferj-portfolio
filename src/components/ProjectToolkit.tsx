@@ -3,7 +3,7 @@ import { technologies, type Technology } from "@/data/technologies";
 
 const groups = ["design", "build", "style", "data", "ship", "ai"] as const;
 
-export function ProjectToolkit({ stack }: { stack: Technology[] }) {
+export function ProjectToolkit({ stack }: { readonly stack: Technology[] }) {
   const t = useTranslations("toolkit");
   if (!stack.length) return null;
 

@@ -9,7 +9,7 @@ const OFFSET_X = 18;
 const OFFSET_Y = 20;
 const EDGE = 8;
 
-function PreviewImage({ src }: { src: string }) {
+function PreviewImage({ src }: { readonly src: string }) {
   const [current, setCurrent] = useState(src);
   const [previous, setPrevious] = useState<string | null>(null);
   const [seenSrc, setSeenSrc] = useState(src);
@@ -38,7 +38,7 @@ function PreviewImage({ src }: { src: string }) {
   );
 }
 
-function SiteBody({ preview }: { preview: LinkPreview }) {
+function SiteBody({ preview }: { readonly preview: LinkPreview }) {
   return (
     <>
       {preview.image ? <PreviewImage src={preview.image} /> : null}

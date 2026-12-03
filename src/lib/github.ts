@@ -49,7 +49,7 @@ const CELL_REGEX =
 const RANGE_REGEX =
   /data-from="(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}:\d{2} UTC"\s+data-to="(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}:\d{2} UTC"/;
 
-export async function getContributions(): Promise<ContributionSummary | null> {
+async function fetchContributionHtml(): Promise<string | null> {
   let response: Response;
   try {
     response = await fetch(`https://github.com/users/${GITHUB_USERNAME}/contributions`, {
@@ -66,19 +66,20 @@ export async function getContributions(): Promise<ContributionSummary | null> {
 
   if (!response.ok) return null;
 
-  let html: string;
   try {
-    html = await response.text();
+    return await response.text();
   } catch {
     return null;
   }
+}
 
+function parseRange(html: string): { from: string; to: string } | null {
   const rangeMatch = RANGE_REGEX.exec(html);
   if (!rangeMatch) return null;
+  return { from: rangeMatch[1], to: rangeMatch[2] };
+}
 
-  const from = rangeMatch[1];
-  const to = rangeMatch[2];
-
+function parseDailyCounts(html: string): { dailyCounts: Map<string, number>; total: number } | null {
   const dailyCounts = new Map<string, number>();
   let total = 0;
 
@@ -91,8 +92,10 @@ export async function getContributions(): Promise<ContributionSummary | null> {
     total += count;
   }
 
-  if (dailyCounts.size === 0) return null;
+  return dailyCounts.size === 0 ? null : { dailyCounts, total };
+}
 
+function buildWeeks(from: string, to: string, dailyCounts: Map<string, number>): ContributionWeek[] {
   const firstDay = new Date(`${from}T00:00:00.000Z`);
   const firstSunday = new Date(firstDay.getTime() - firstDay.getUTCDay() * DAY_MS);
   const endDate = new Date(`${to}T23:59:59.999Z`);
@@ -110,15 +113,26 @@ export async function getContributions(): Promise<ContributionSummary | null> {
     if (days.length === 0) break;
     weeks.push({ days });
   }
+  return weeks;
+}
 
+export async function getContributions(): Promise<ContributionSummary | null> {
+  const html = await fetchContributionHtml();
+  if (!html) return null;
+
+  const range = parseRange(html);
+  const parsedCounts = parseDailyCounts(html);
+  if (!range || !parsedCounts) return null;
+
+  const weeks = buildWeeks(range.from, range.to, parsedCounts.dailyCounts);
   if (weeks.length === 0) return null;
 
   return {
     login: GITHUB_USERNAME,
-    total,
-    year: Number.parseInt(to.slice(0, 4), 10),
-    from,
-    to,
+    total: parsedCounts.total,
+    year: Number.parseInt(range.to.slice(0, 4), 10),
+    from: range.from,
+    to: range.to,
     weeks,
   };
 }

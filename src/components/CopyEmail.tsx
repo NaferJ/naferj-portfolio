@@ -46,9 +46,9 @@ export function CopyEmailButton() {
         </span>
       </button>
       {copied ? (
-        <span role="status" className="copy-toast">
+        <output className="copy-toast">
           {t("emailCopied")}
-        </span>
+        </output>
       ) : null}
     </span>
   );

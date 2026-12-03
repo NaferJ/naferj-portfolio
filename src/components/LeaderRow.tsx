@@ -3,13 +3,13 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 type LeaderRowProps = {
-  label: ReactNode;
-  right?: ReactNode;
-  below?: ReactNode;
-  href?: string;
-  to?: string;
-  preview?: boolean;
-  className?: string;
+  readonly label: ReactNode;
+  readonly right?: ReactNode;
+  readonly below?: ReactNode;
+  readonly href?: string;
+  readonly to?: string;
+  readonly preview?: boolean;
+  readonly className?: string;
 };
 
 export function LeaderRow({ label, right, below, href, to, preview = false, className }: LeaderRowProps) {

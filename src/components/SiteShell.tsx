@@ -10,7 +10,7 @@ import { SoundEffects } from "@/components/SoundEffects";
 import { TopBar } from "@/components/TopBar";
 import { site } from "@/data/site";
 
-export async function SiteShell({ children, sky = "home" }: { children: ReactNode; sky?: "home" | "sub" }) {
+export async function SiteShell({ children, sky = "home" }: { readonly children: ReactNode; readonly sky?: "home" | "sub" }) {
   const tSky = await getTranslations("sky");
   const tFooter = await getTranslations("footer");
   const tA11y = await getTranslations("a11y");

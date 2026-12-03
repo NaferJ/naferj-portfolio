@@ -5,7 +5,7 @@ import { ProjectIcon } from "@/components/ProjectIcon";
 import { BrandIcon } from "@/components/BrandIcon";
 import type { Project } from "@/data/projects";
 
-export function ProjectArticle({ project }: { project: Project }) {
+export function ProjectArticle({ project }: { readonly project: Project }) {
   const t = useTranslations("projects");
   const tCopy = useTranslations("projectCopy");
   const tA11y = useTranslations("a11y");
