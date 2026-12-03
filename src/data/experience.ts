@@ -12,13 +12,15 @@ export type Experience = {
   previewImage?: string;
   projects?: string[];
   current?: boolean;
+  summary?: string;
 };
 
 type Localized<T> = { en: T; es: T };
 
-type ExperienceSource = Omit<Experience, "period" | "roles"> & {
+type ExperienceSource = Omit<Experience, "period" | "roles" | "summary"> & {
   period: Localized<string>;
   roles: Localized<ExperienceRole>[];
+  summary?: Localized<string>;
 };
 
 const period = (from: string, to: string): Localized<string> => ({
@@ -89,10 +91,11 @@ const experienceData: ExperienceSource[] = [
 ];
 
 const localize = (locale: "en" | "es"): Experience[] =>
-  experienceData.map(({ period: p, roles, ...shared }) => ({
+  experienceData.map(({ period: p, roles, summary, ...shared }) => ({
     ...shared,
     period: p[locale],
     roles: roles.map((r) => r[locale]),
+    ...(summary ? { summary: summary[locale] } : {}),
   }));
 
 export const experienceEn: Experience[] = localize("en");

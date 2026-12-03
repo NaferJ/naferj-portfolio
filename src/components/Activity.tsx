@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { HeatmapTips } from "@/components/HeatmapTips";
 import { site } from "@/data/site";
 import { getContributions } from "@/lib/github";
 
@@ -40,6 +41,12 @@ export async function Activity() {
   }
 
   const totalText = t("total", { count: data.total });
+  const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   const weekCount = data.weeks.length;
   const columns = `repeat(${weekCount}, minmax(0, 1fr))`;
 
@@ -93,9 +100,14 @@ export async function Activity() {
             aria-label={totalText}
           >
             {data.weeks.flatMap((week) =>
-              week.days.map((day) => (
-                <span key={day.date} className={`hm-cell hm-${day.level}`} />
-              )),
+              week.days.map((day) => {
+                const dayDate = new Date(`${day.date}T00:00:00Z`);
+                const tip = t("cell", {
+                  count: day.count,
+                  date: dateFormatter.format(dayDate),
+                });
+                return <span key={day.date} className={`hm-cell hm-${day.level}`} data-tip={tip} />;
+              }),
             )}
           </div>
         </div>
@@ -109,6 +121,7 @@ export async function Activity() {
         </span>
         <span>{t("more")}</span>
       </div>
+      <HeatmapTips />
     </div>
   );
 }

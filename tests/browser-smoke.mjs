@@ -105,10 +105,10 @@ async function screenshot(name) {
   await writeFile(join(screenshots, `${name}.png`), Buffer.from(data, "base64"));
 }
 
-const pressKey = async (key, code, windowsVirtualKeyCode) => {
+const pressKey = async (key, code, windowsVirtualKeyCode, modifiers = 0) => {
   const text = key === "Enter" ? "\r" : undefined;
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code, windowsVirtualKeyCode, text });
-  await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode });
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code, windowsVirtualKeyCode, text, modifiers });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode, modifiers });
 };
 
 try {
@@ -167,33 +167,51 @@ try {
   console.log("PASS internal links and missing-route 404s");
 
   await navigate(localizedPath());
+  // Reset persisted UI choices so the interactive checks start from defaults.
+  await evaluate("localStorage.removeItem('naferj-theme'); localStorage.removeItem('naferj-sound'); localStorage.removeItem('naferj-projects-view'); true");
+  await navigate(localizedPath());
 
-  // Theme menu: three-state system/light/dark with persistence.
+  // Theme pill: segmented radiogroup with three options, arrow-key support,
+  // persistence, and a synced meta theme-color.
   assert.equal(await evaluate("document.documentElement.dataset.theme"), "dark", "system theme resolves to emulated dark");
-  const themeButton = `document.querySelector('header button[aria-haspopup="menu"]')`;
-  assert.equal(await evaluate(`Boolean(${themeButton})`), true, "theme menu button exists");
-  await evaluate(`${themeButton}.click()`);
-  await waitFor(`Boolean(document.querySelector('[role="menu"]'))`);
-  await evaluate(`[...document.querySelectorAll('[role="menuitemradio"]')].find(b => b.textContent.trim() === 'Light').click()`);
+  assert.equal(await evaluate("document.querySelectorAll('.theme-pill [role=\"radio\"]').length"), 3, "theme pill has three radios");
+  const checkedLabel = `document.querySelector('.theme-pill [role="radio"][aria-checked="true"]').getAttribute('aria-label')`;
+  assert.equal(await evaluate(checkedLabel), "System", "system option checked by default");
+
+  await evaluate(`document.querySelector('.theme-pill [role="radio"][aria-checked="true"]').focus()`);
+  await pressKey("ArrowRight", "ArrowRight", 39);
+  await waitFor(`${checkedLabel} === 'Light'`);
   await waitFor(`document.documentElement.dataset.theme === 'light'`);
   assert.equal(await evaluate("localStorage.getItem('naferj-theme')"), "light", "theme choice persisted");
-  assert.equal(await evaluate(`Boolean(document.querySelector('[role="menu"]'))`), false, "menu closes after selection");
-  await navigate(localizedPath());
-  assert.equal(await evaluate("document.documentElement.dataset.theme"), "light", "theme persists across reload");
-  await evaluate(`${themeButton}.click()`);
-  await waitFor(`Boolean(document.querySelector('[role="menu"]'))`);
-  await evaluate(`[...document.querySelectorAll('[role="menuitemradio"]')].find(b => b.textContent.trim() === 'System').click()`);
+  assert.equal(await evaluate(`document.querySelector('meta[name="theme-color"]').getAttribute('content')`), "#fdfcfb", "meta theme-color follows light");
+  assert.equal(await evaluate("document.activeElement.getAttribute('aria-label')"), "Light", "roving tabindex moves focus");
+
+  await pressKey("ArrowRight", "ArrowRight", 39);
+  await waitFor(`${checkedLabel} === 'Dark'`);
+  await waitFor(`document.documentElement.dataset.theme === 'dark'`);
+  assert.equal(await evaluate(`document.querySelector('meta[name="theme-color"]').getAttribute('content')`), "#09080d", "meta theme-color follows dark");
+
+  await pressKey("ArrowLeft", "ArrowLeft", 37);
+  await waitFor(`${checkedLabel} === 'Light'`);
+  await evaluate(`[...document.querySelectorAll('.theme-pill [role="radio"]')].find(r => r.getAttribute('aria-label') === 'System').click()`);
+  await waitFor(`${checkedLabel} === 'System'`);
   await waitFor(`document.documentElement.dataset.theme === 'dark'`);
   assert.equal(await evaluate("localStorage.getItem('naferj-theme')"), "system", "system choice persisted");
-  console.log("PASS theme menu states and persistence");
+  await navigate(localizedPath());
+  assert.equal(await evaluate("document.documentElement.dataset.theme"), "dark", "theme persists across reload");
+  console.log("PASS theme pill radiogroup, arrows, persistence, and theme-color meta");
 
-  // Theme menu keyboard: focus, Enter opens, Escape closes and returns focus.
-  await evaluate(`${themeButton}.focus()`);
-  await pressKey("Enter", "Enter", 13);
-  await waitFor(`Boolean(document.querySelector('[role="menu"]'))`);
-  await pressKey("Escape", "Escape", 27);
-  await waitFor(`!document.querySelector('[role="menu"]') && document.activeElement === ${themeButton}`);
-  console.log("PASS theme menu keyboard access");
+  // Sound toggle persists the mute choice.
+  const soundButton = `document.querySelector('.sound-toggle')`;
+  assert.equal(await evaluate(`Boolean(${soundButton})`), true, "sound toggle exists");
+  assert.equal(await evaluate(`${soundButton}.getAttribute('aria-pressed')`), "true", "sounds on by default");
+  await evaluate(`${soundButton}.click()`);
+  await waitFor(`${soundButton}.getAttribute('aria-pressed') === 'false'`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-sound')"), "0", "mute state persisted");
+  await evaluate(`${soundButton}.click()`);
+  await waitFor(`${soundButton}.getAttribute('aria-pressed') === 'true'`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-sound')"), "1", "unmute state persisted");
+  console.log("PASS sound toggle persistence");
 
   // Language switch keeps the visitor on the same path.
   await evaluate(`document.querySelector('a[hrefLang="es"]').click()`);
@@ -221,6 +239,86 @@ try {
   await pressKey("Enter", "Enter", 13);
   await waitFor("document.activeElement.id === 'main-content'");
   console.log("PASS skip link");
+
+  // Command palette: opens from the kbd pill, filters, Escape closes and
+  // returns focus to the opener. Ctrl+K opens it too.
+  const paletteDialog = `document.querySelector('dialog.palette-dialog')`;
+  assert.equal(await evaluate(`Boolean(${paletteDialog})`), true, "palette dialog exists");
+  const kbdPill = `document.querySelector('.kbd-pill')`;
+  await evaluate(`${kbdPill}.focus()`);
+  await evaluate(`${kbdPill}.click()`);
+  await waitFor(`${paletteDialog}.open === true`);
+  await waitFor(`document.activeElement && document.activeElement.classList.contains('palette-input')`);
+  const totalOptions = await evaluate("document.querySelectorAll('.palette-option').length");
+  assert.ok(totalOptions > 5, `palette lists items (${totalOptions})`);
+  await send("Input.insertText", { text: "ecob" });
+  await waitFor(`document.querySelectorAll('.palette-option').length < ${totalOptions}`);
+  const filteredLabels = await evaluate("[...document.querySelectorAll('.palette-option-label')].map(el => el.textContent.toLowerCase())");
+  assert.ok(filteredLabels.some((label) => label.includes("ecob")), "palette filters by query");
+  await pressKey("Escape", "Escape", 27);
+  await waitFor(`${paletteDialog}.open === false`);
+  assert.equal(await evaluate(`document.activeElement === ${kbdPill}`), true, "focus returns to the opener");
+  await pressKey("k", "KeyK", 75, 2);
+  await waitFor(`${paletteDialog}.open === true`);
+  await pressKey("Escape", "Escape", 27);
+  await waitFor(`${paletteDialog}.open === false`);
+  console.log("PASS command palette open, filter, escape, focus return, and Ctrl+K");
+
+  // Experience accordion: first (current) entry open by default, several can
+  // be open at once, aria-expanded tracks state.
+  const expButtons = `[...document.querySelectorAll('.exp-row')]`;
+  assert.equal(await evaluate(`${expButtons}.length`), 4, "four experience entries");
+  assert.equal(await evaluate(`${expButtons}[0].getAttribute('aria-expanded')`), "true", "current entry open by default");
+  assert.equal(await evaluate(`${expButtons}[1].getAttribute('aria-expanded')`), "false", "older entry collapsed");
+  await evaluate(`${expButtons}[1].click()`);
+  await waitFor(`${expButtons}[1].getAttribute('aria-expanded') === 'true'`);
+  assert.equal(await evaluate(`${expButtons}[0].getAttribute('aria-expanded')`), "true", "multiple entries can stay open");
+  assert.equal(await evaluate(`Boolean(document.getElementById(${expButtons}[1].getAttribute('aria-controls')))`), true, "accordion panel wired via aria-controls");
+  await evaluate(`${expButtons}[1].click()`);
+  await waitFor(`${expButtons}[1].getAttribute('aria-expanded') === 'false'`);
+  console.log("PASS experience accordion");
+
+  // Projects list/grid toggle with persistence.
+  const viewRadios = `[...document.querySelectorAll('.segmented [role="radio"]')]`;
+  assert.equal(await evaluate(`${viewRadios}.length`), 2, "view toggle has two options");
+  assert.equal(await evaluate(`${viewRadios}[0].textContent.trim()`), "List", "list option first");
+  assert.equal(await evaluate("document.querySelectorAll('.dim-list').length > 0 && document.querySelectorAll('.proj-card').length"), 0, "list view is the default");
+  await evaluate(`${viewRadios}[1].click()`);
+  await waitFor(`document.querySelectorAll('.proj-card').length === 5`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-projects-view')"), "grid", "grid view persisted");
+  await navigate(localizedPath());
+  await waitFor(`document.querySelectorAll('.proj-card').length === 5`);
+  await evaluate(`${viewRadios}[0].click()`);
+  await waitFor(`document.querySelectorAll('.dim-list').length > 0`);
+  assert.equal(await evaluate("localStorage.getItem('naferj-projects-view')"), "list", "list view persisted");
+  console.log("PASS projects list/grid toggle");
+
+  // Link preview card follows the pointer over a content link. The scroll
+  // event queued by scrollIntoView must flush first: the layer hides the card
+  // on scroll, so a late scroll event would dismiss a just-shown card.
+  await evaluate(`(() => {
+    const section = [...document.querySelectorAll('section')].find((s) => s.querySelector('.segmented'));
+    const anchor = section ? section.querySelector('.dim-list a[href]') : document.querySelector('.dim-list a[href]');
+    anchor.scrollIntoView({ block: 'center' });
+    return true;
+  })()`);
+  await sleep(250);
+  const linkPoint = await evaluate(`(() => {
+    const section = [...document.querySelectorAll('section')].find((s) => s.querySelector('.segmented'));
+    const anchor = section ? section.querySelector('.dim-list a[href]') : document.querySelector('.dim-list a[href]');
+    const rect = anchor.getBoundingClientRect();
+    return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) };
+  })()`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: linkPoint.x, y: linkPoint.y });
+  await waitFor(`Boolean(document.querySelector('.link-preview-card.is-shown'))`);
+  const previewTitle = await evaluate("document.querySelector('.link-preview-card .lp-title')?.textContent ?? ''");
+  assert.ok(previewTitle.length > 0, "preview card shows a title");
+  // Move into the right margin outside the content column: guaranteed
+  // non-anchor so the card must hide.
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1410, y: linkPoint.y });
+  await waitFor(`!document.querySelector('.link-preview-card.is-shown')`);
+  await sleep(300);
+  console.log("PASS link preview card on hover");
 
   const checkViewport = async (width) => {
     await viewport(width, 900);

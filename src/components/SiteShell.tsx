@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AsciiSky } from "@/components/AsciiSky";
+import { CommandPalette } from "@/components/CommandPalette";
+import { LinkPreviewLayer } from "@/components/LinkPreviewLayer";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { SkyToggle } from "@/components/SkyToggle";
+import { SocialIcon } from "@/components/SocialIcon";
+import { SoundEffects } from "@/components/SoundEffects";
 import { TopBar } from "@/components/TopBar";
 import { site } from "@/data/site";
 
@@ -9,7 +14,14 @@ export async function SiteShell({ children, sky = "home" }: { children: ReactNod
   const tSky = await getTranslations("sky");
   const tFooter = await getTranslations("footer");
   const tA11y = await getTranslations("a11y");
+  const locale = await getLocale();
   const year = new Date().getFullYear();
+  const buildDate = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date());
   const isHome = sky === "home";
 
   return (
@@ -38,7 +50,8 @@ export async function SiteShell({ children, sky = "home" }: { children: ReactNod
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>© {year} {site.name}</span>
             <span aria-hidden="true">·</span>
-            <a href={`mailto:${site.email}`} className="text-link">
+            <a href={`mailto:${site.email}`} className="text-link inline-flex items-center gap-1.5">
+              <SocialIcon name="mail" className="size-3.5" />
               {tFooter("email")}
             </a>
             <span aria-hidden="true">·</span>
@@ -46,8 +59,9 @@ export async function SiteShell({ children, sky = "home" }: { children: ReactNod
               href={site.coffee}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-link"
+              className="text-link inline-flex items-center gap-1.5"
             >
+              <SocialIcon name="kofi" className="size-3.5" />
               {tFooter("kofi")}
               <span className="sr-only"> {tA11y("opensInNewTab")}</span>
             </a>
@@ -56,11 +70,14 @@ export async function SiteShell({ children, sky = "home" }: { children: ReactNod
               href={`${site.github}/naferj-portfolio`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-link"
+              className="text-link inline-flex items-center gap-1.5"
             >
+              <SocialIcon name="github" className="size-3.5" />
               {tFooter("source")}
               <span className="sr-only"> {tA11y("opensInNewTab")}</span>
             </a>
+            <span aria-hidden="true">·</span>
+            <span className="text-faint">{tFooter("lastUpdated", { date: buildDate })}</span>
           </p>
           <p className="flex items-center gap-2 text-faint">
             <span>{tSky("credit")}</span>
@@ -69,6 +86,11 @@ export async function SiteShell({ children, sky = "home" }: { children: ReactNod
           </p>
         </div>
       </footer>
+
+      <SoundEffects />
+      <ScrollReveal />
+      <LinkPreviewLayer />
+      <CommandPalette />
     </div>
   );
 }

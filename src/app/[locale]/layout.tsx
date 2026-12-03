@@ -13,13 +13,10 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfcfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#09080d" },
-  ],
+  themeColor: "#09080d",
 };
 
-const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem("naferj-theme");var t=c==="light"||c==="dark"?c:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})()`;
+const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem("naferj-theme");var t=c==="light"||c==="dark"?c:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");var d=document.documentElement;d.dataset.theme=t;d.classList.add("js");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#fdfcfb":"#09080d");}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.classList.add("js");}})()`;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;

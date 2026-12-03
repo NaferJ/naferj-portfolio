@@ -25,7 +25,7 @@ export default async function WritingPage({ params }: { params: Promise<{ locale
   return (
     <SiteShell sky="sub">
       <div className="pt-9 sm:pt-10">
-        <header>
+        <header data-reveal>
           <h1 className="text-[26px] font-semibold tracking-tight text-fg">{t("title")}</h1>
           <p className="mt-2.5 max-w-[52ch] text-[15px] leading-7 text-muted">{t("description")}</p>
         </header>
@@ -33,11 +33,11 @@ export default async function WritingPage({ params }: { params: Promise<{ locale
         {posts.length === 0 ? (
           <p className="mt-12 text-[14px] text-muted">{t("empty")}</p>
         ) : (
-          <div className="mt-12 space-y-12">
+          <div className="mt-12 space-y-12" data-reveal>
             {years.map((year) => (
               <section key={year}>
                 <h2 className="font-mono text-[11px] tracking-[0.14em] text-faint uppercase">{year}</h2>
-                <ul className="mt-4">
+                <ul className="dim-list mt-4">
                   {posts
                     .filter((post) => post.date.startsWith(year))
                     .map((post) => (

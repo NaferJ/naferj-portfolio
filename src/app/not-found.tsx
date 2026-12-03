@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
@@ -8,7 +9,11 @@ import { SiteShell } from "@/components/SiteShell";
 import { routing } from "@/i18n/routing";
 import { geist, geistMono } from "@/lib/fonts";
 
-const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem("naferj-theme");var t=c==="light"||c==="dark"?c:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})()`;
+export const viewport: Viewport = {
+  themeColor: "#09080d",
+};
+
+const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem("naferj-theme");var t=c==="light"||c==="dark"?c:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");var d=document.documentElement;d.dataset.theme=t;d.classList.add("js");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#fdfcfb":"#09080d");}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.classList.add("js");}})()`;
 
 export default async function NotFound() {
   const headersList = await headers();
@@ -29,7 +34,7 @@ export default async function NotFound() {
             {tA11y("skipToContent")}
           </a>
           <SiteShell sky="sub">
-            <div className="pt-10 sm:pt-12">
+            <div className="pt-10 sm:pt-12" data-reveal>
               <h1 className="text-[26px] font-semibold tracking-tight text-fg">{t("title")}</h1>
               <p className="mt-3 max-w-[46ch] text-[15px] leading-7 text-muted">{t("description")}</p>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">

@@ -24,11 +24,11 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
   return (
     <SiteShell sky="sub">
       <div className="pt-9 sm:pt-10">
-        <header>
+        <header data-reveal>
           <h1 className="text-[26px] font-semibold tracking-tight text-fg">{t("title")}</h1>
           <p className="mt-2.5 max-w-[52ch] text-[15px] leading-7 text-muted">{t("description")}</p>
         </header>
-        <div className="mt-12 space-y-20">
+        <div className="mt-12 space-y-20" data-reveal>
           {projects.map((project) => (
             <ProjectArticle key={project.slug} project={project} />
           ))}

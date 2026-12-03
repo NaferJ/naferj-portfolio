@@ -6,7 +6,7 @@ export function Collections() {
   const t = useTranslations("collections");
 
   return (
-    <ul>
+    <ul className="dim-list">
       <LeaderRow to="/projects" label={t("projects")} right={<span>{t("projectsDescription")}</span>} />
       <LeaderRow to="/writing" label={t("writing")} right={<span>{t("writingDescription")}</span>} />
       <LeaderRow

@@ -72,7 +72,7 @@ export default async function WritingPostPage({ params }: Props) {
           &larr; {t("back")}
         </Link>
 
-        <article className="mt-8">
+        <article className="mt-8" data-reveal>
           <h1 className="text-[28px] font-semibold tracking-tight text-fg sm:text-[32px]">{post.title}</h1>
           <p className="mt-3 font-mono text-[12px] tracking-wide text-faint">
             {formatDate(post.date, locale)} · {readingMinutes(post)} {t("minRead")}
@@ -141,11 +141,11 @@ export default async function WritingPostPage({ params }: Props) {
         </article>
 
         {morePosts.length > 0 ? (
-          <section className="mt-14" aria-labelledby="keep-reading">
+          <section className="mt-14" aria-labelledby="keep-reading" data-reveal>
             <h2 id="keep-reading" className="section-label">
               {t("keepReading")}
             </h2>
-            <ul className="mt-4">
+            <ul className="dim-list mt-4">
               {morePosts.map((p) => (
                 <LeaderRow
                   key={p.slug}

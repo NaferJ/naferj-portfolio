@@ -51,7 +51,7 @@ export function LeaderRow({ label, right, below, href, to, external = false, cla
   }
 
   return (
-    <li>
+    <li className="-mx-2 rounded-lg px-2 transition-colors hover:bg-surface">
       {row}
       {below ? <div className="pb-3 pl-0 text-[14px] leading-6 text-muted">{below}</div> : null}
     </li>

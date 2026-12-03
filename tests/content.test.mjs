@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { registerHooks } from "node:module";
+import { resolve as resolvePath } from "node:path";
 import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { site, getSiteUrl, getDescription } from "../src/data/site.ts";
 import { projects, getProjects, getProject } from "../src/data/projects.ts";
 import { experienceEn, experienceEs, getExperience } from "../src/data/experience.ts";
@@ -7,6 +11,27 @@ import { agentItemsEn, agentItemsEs, getAgentItems } from "../src/data/ai-agents
 import { postsEn, publications, getPosts, getPost, readingMinutes, formatDate } from "../src/data/writing.ts";
 import enMessages from "../messages/en.json" with { type: "json" };
 import esMessages from "../messages/es.json" with { type: "json" };
+
+// src modules import each other through the "@/" alias, which Node's
+// type stripping does not resolve. Register a small hook so the contract
+// test below can exercise the real preview registry.
+const SRC_DIR = fileURLToPath(new URL("../src/", import.meta.url));
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith("@/")) {
+      const rest = specifier.slice(2);
+      for (const candidate of [`${rest}.ts`, `${rest}.tsx`, `${rest}/index.ts`, `${rest}/index.tsx`]) {
+        const filePath = resolvePath(SRC_DIR, candidate);
+        if (existsSync(filePath)) {
+          return { url: pathToFileURL(filePath).href, shortCircuit: true };
+        }
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+const { getLinkPreview } = await import("../src/data/link-previews.ts");
 
 function assertUnique(values) {
   assert.equal(new Set(values).size, values.length);
@@ -130,4 +155,66 @@ test("message catalogs keep the same top-level shape in both locales", () => {
   const enKeys = Object.keys(enMessages).sort();
   const esKeys = Object.keys(esMessages).sort();
   assert.deepEqual(esKeys, enKeys);
+});
+
+test("every content link resolves to a link preview with existing assets", () => {
+  const hrefs = new Set();
+  const add = (href) => {
+    if (href) hrefs.add(href);
+  };
+
+  for (const link of [
+    site.github,
+    site.linkedin,
+    site.instagram,
+    site.twitter,
+    site.coffee,
+    site.currentWork.href,
+  ]) {
+    add(link);
+  }
+  add(`mailto:${site.email}`);
+
+  for (const list of [experienceEn, experienceEs]) {
+    for (const entry of list) {
+      add(entry.href);
+      for (const slug of entry.projects ?? []) add(`/projects#${slug}`);
+    }
+  }
+
+  for (const project of projects) {
+    add(project.href);
+    add(`/projects#${project.slug}`);
+  }
+
+  for (const list of [agentItemsEn, agentItemsEs]) {
+    for (const item of list) add(item.href);
+  }
+
+  const routes = ["/", "/projects", "/writing", ...getPosts().map((post) => `/writing/${post.slug}`)];
+  for (const route of routes) {
+    add(route);
+    add(`/en${route === "/" ? "" : route}`);
+  }
+
+  const unresolved = [];
+  const missingAssets = [];
+  for (const href of hrefs) {
+    for (const locale of ["en", "es"]) {
+      const preview = getLinkPreview(href, locale);
+      if (!preview) {
+        unresolved.push(`${href} (${locale})`);
+        continue;
+      }
+      const assets = [preview.image, preview.avatar, preview.logo];
+      for (const asset of assets) {
+        if (asset && asset.startsWith("/") && !existsSync(new URL(`../public${asset}`, import.meta.url))) {
+          missingAssets.push(`${asset} (from ${href}, ${locale})`);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(unresolved, []);
+  assert.deepEqual(missingAssets, []);
 });

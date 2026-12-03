@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Activity } from "@/components/Activity";
 import { Collections } from "@/components/Collections";
+import { Experience } from "@/components/Experience";
 import { Hero } from "@/components/Hero";
 import { HowIWork } from "@/components/HowIWork";
-import { Journey } from "@/components/Journey";
-import { ProjectRows } from "@/components/ProjectRows";
+import { ProjectsSection } from "@/components/ProjectsSection";
 import { Section } from "@/components/Section";
 import { SiteShell } from "@/components/SiteShell";
 import { WritingRows } from "@/components/WritingRows";
@@ -33,12 +33,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Section label={t("collections")}>
         <Collections />
       </Section>
-      <Section label={t("journey")}>
-        <Journey />
+      <Section label={t("experience")}>
+        <Experience />
       </Section>
-      <Section label={t("projects")}>
-        <ProjectRows />
-      </Section>
+      <ProjectsSection />
       <Section label={t("howIWork")}>
         <HowIWork />
       </Section>

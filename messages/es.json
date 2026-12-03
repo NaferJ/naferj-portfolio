@@ -1,6 +1,7 @@
 {
   "nav": {
-    "switchLanguage": "Cambiar idioma a English"
+    "switchLanguage": "Cambiar idioma a English",
+    "commandPalette": "Paleta de comandos"
   },
   "a11y": {
     "skipToContent": "Saltar al contenido",
@@ -18,11 +19,13 @@
     "intro": "Desarrollador full stack que construye de extremo a extremo — desde la base de datos hasta el despliegue, más algún proyecto paralelo de vez en cuando.",
     "currentWorkPrefix": "Actualmente ingeniero de backend en",
     "currentWorkDescription": "construyendo la API, la base de datos y el portal para desarrolladores de una plataforma de delivery de comida sustentable.",
-    "contact": "Puedes escribirme en <github>GitHub</github>, <x>X</x>, <instagram>Instagram</instagram> y <linkedin>LinkedIn</linkedin>, o por <email>correo</email>."
+    "contact": "Puedes escribirme en <github>GitHub</github>, <x>X</x>, <instagram>Instagram</instagram> y <linkedin>LinkedIn</linkedin>, o por <email>correo</email>.",
+    "copyEmail": "Copiar dirección de correo",
+    "emailCopied": "Correo copiado"
   },
   "sections": {
     "collections": "Colecciones",
-    "journey": "Trayectoria",
+    "experience": "Experiencia",
     "projects": "Proyectos",
     "howIWork": "Cómo trabajo",
     "activity": "Actividad",
@@ -41,6 +44,9 @@
     "description": "APIs, tiendas y herramientas construidas de extremo a extremo, con los casos de estudio detrás.",
     "allProjects": "Todos los proyectos",
     "visitProject": "Visitar proyecto",
+    "viewLabel": "Vista de proyectos",
+    "viewList": "Lista",
+    "viewGrid": "Cuadrícula",
     "sampleNotice": "Este es un ejemplo editable, no un proyecto publicado. Reemplaza el nombre, el stack y el caso de estudio con tu propio trabajo.",
     "empty": "Nuevo trabajo aparecerá aquí pronto."
   },
@@ -89,8 +95,15 @@
       ]
     }
   },
+  "experience": {
+    "now": "Actual",
+    "visit": "Visitar",
+    "caseStudy": "Caso de estudio",
+    "website": "Sitio web"
+  },
   "activity": {
     "total": "{count} contribuciones en el último año",
+    "cell": "{count, plural, one {# contribución} other {# contribuciones}} el {date}",
     "less": "Menos",
     "more": "Más",
     "profile": "Perfil de GitHub",
@@ -119,7 +132,59 @@
   "footer": {
     "email": "Correo",
     "kofi": "Ko-fi",
-    "source": "Fuente"
+    "source": "Fuente",
+    "lastUpdated": "Última actualización {date}"
+  },
+  "social": {
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "x": "X",
+    "instagram": "Instagram",
+    "kofi": "Ko-fi",
+    "email": "Correo"
+  },
+  "sound": {
+    "label": "Sonidos",
+    "mute": "Silenciar sonidos",
+    "unmute": "Activar sonidos"
+  },
+  "palette": {
+    "placeholder": "Escribe un comando o busca…",
+    "empty": "No se encontraron resultados.",
+    "groups": {
+      "pages": "Páginas",
+      "projects": "Proyectos",
+      "writing": "Escritos",
+      "links": "Enlaces",
+      "actions": "Acciones"
+    },
+    "pages": {
+      "home": "Inicio",
+      "projects": "Proyectos",
+      "writing": "Escritos"
+    },
+    "actions": {
+      "themeSystem": "Tema: Sistema",
+      "themeLight": "Tema: Claro",
+      "themeDark": "Tema: Oscuro",
+      "muteSounds": "Silenciar sonidos",
+      "unmuteSounds": "Activar sonidos",
+      "switchLanguage": "Cambiar idioma",
+      "copyEmail": "Copiar dirección de correo"
+    },
+    "hints": {
+      "navigate": "navegar",
+      "select": "seleccionar",
+      "close": "cerrar"
+    }
+  },
+  "linkPreview": {
+    "mailHint": "Abre tu aplicación de correo",
+    "profileOn": "Perfil en {platform}"
+  },
+  "greeting": {
+    "hello": "Hello",
+    "hola": "Hola"
   },
   "notFound": {
     "title": "Nada aquí. Todavía.",

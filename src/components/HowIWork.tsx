@@ -8,7 +8,7 @@ export function HowIWork() {
   const items = getAgentItems(locale);
 
   return (
-    <ul>
+    <ul className="dim-list">
       {items.map((item) => {
         const label = (
           <span className="inline-flex min-w-0 items-center gap-1.5">

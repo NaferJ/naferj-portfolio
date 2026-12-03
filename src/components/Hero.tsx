@@ -1,17 +1,30 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { BrandIcon, type BrandIconName } from "@/components/BrandIcon";
+import { SocialIcon, type SocialIconName } from "@/components/SocialIcon";
+import { CopyEmailButton } from "@/components/CopyEmail";
+import { Greeting } from "@/components/Greeting";
 import { site } from "@/data/site";
 
-function ContactLink({ href, icon, external, children }: { href: string; icon: BrandIconName; external: boolean; children: React.ReactNode }) {
+function ContactLink({
+  href,
+  icon,
+  external,
+  children,
+}: {
+  href: string;
+  icon: SocialIconName;
+  external: boolean;
+  children: ReactNode;
+}) {
   const t = useTranslations("a11y");
   return (
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="text-link inline-flex items-baseline gap-1 whitespace-nowrap"
+      className="group text-link inline-flex items-baseline gap-1 whitespace-nowrap"
     >
-      <BrandIcon name={icon} className="relative top-px inline-block size-[0.85em] shrink-0" />
+      <SocialIcon name={icon} className="relative top-px inline-block size-[0.85em] shrink-0" />
       {children}
       {external ? <span className="sr-only"> {t("opensInNewTab")}</span> : null}
     </a>
@@ -24,7 +37,8 @@ export function Hero() {
 
   return (
     <header>
-      <div className="hero-in flex items-center gap-3.5">
+      <Greeting />
+      <div className="hero-in mt-3 flex items-center gap-3.5" style={{ animationDelay: "60ms" }}>
         <Image
           src={site.avatar}
           alt=""
@@ -39,7 +53,7 @@ export function Hero() {
         </div>
       </div>
 
-      <p className="hero-in mt-6 text-[17px] leading-7 text-muted" style={{ animationDelay: "120ms" }}>
+      <p className="hero-in mt-6 text-[17px] leading-7 text-muted" style={{ animationDelay: "140ms" }}>
         {t("intro")}
       </p>
 
@@ -64,7 +78,7 @@ export function Hero() {
         {t("currentWorkDescription")}
       </p>
 
-      <p className="hero-in mt-3 text-[15px] leading-7 text-muted" style={{ animationDelay: "360ms" }}>
+      <p className="hero-in mt-3 text-[15px] leading-7 text-muted" style={{ animationDelay: "340ms" }}>
         {t.rich("contact", {
           github: (chunks) => (
             <ContactLink href={site.github} icon="github" external>{chunks}</ContactLink>
@@ -79,7 +93,10 @@ export function Hero() {
             <ContactLink href={site.linkedin} icon="linkedin" external>{chunks}</ContactLink>
           ),
           email: (chunks) => (
-            <ContactLink href={`mailto:${site.email}`} icon="mail" external={false}>{chunks}</ContactLink>
+            <>
+              <ContactLink href={`mailto:${site.email}`} icon="mail" external={false}>{chunks}</ContactLink>
+              <CopyEmailButton />
+            </>
           ),
         })}
       </p>

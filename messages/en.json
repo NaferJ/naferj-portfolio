@@ -1,6 +1,7 @@
 {
   "nav": {
-    "switchLanguage": "Switch language to Español"
+    "switchLanguage": "Switch language to Español",
+    "commandPalette": "Command palette"
   },
   "a11y": {
     "skipToContent": "Skip to content",
@@ -18,11 +19,13 @@
     "intro": "Full stack developer who builds end to end — from database to deployment, plus the occasional side project.",
     "currentWorkPrefix": "Currently a backend engineer at",
     "currentWorkDescription": "building the API, database, and developer portal for a sustainable food-delivery platform.",
-    "contact": "You can reach me on <github>GitHub</github>, <x>X</x>, <instagram>Instagram</instagram> and <linkedin>LinkedIn</linkedin>, or by <email>email</email>."
+    "contact": "You can reach me on <github>GitHub</github>, <x>X</x>, <instagram>Instagram</instagram> and <linkedin>LinkedIn</linkedin>, or by <email>email</email>.",
+    "copyEmail": "Copy email address",
+    "emailCopied": "Email copied"
   },
   "sections": {
     "collections": "Collections",
-    "journey": "Journey",
+    "experience": "Experience",
     "projects": "Projects",
     "howIWork": "How I work",
     "activity": "Activity",
@@ -41,6 +44,9 @@
     "description": "APIs, stores, and tools built end to end — with the case studies behind them.",
     "allProjects": "All projects",
     "visitProject": "Visit project",
+    "viewLabel": "Projects view",
+    "viewList": "List",
+    "viewGrid": "Grid",
     "sampleNotice": "This is an editable example, not a shipped project. Replace the name, stack, and case study with your own work.",
     "empty": "New work will appear here soon."
   },
@@ -89,8 +95,15 @@
       ]
     }
   },
+  "experience": {
+    "now": "Now",
+    "visit": "Visit",
+    "caseStudy": "Case study",
+    "website": "Website"
+  },
   "activity": {
     "total": "{count} contributions in the last year",
+    "cell": "{count, plural, one {# contribution} other {# contributions}} on {date}",
     "less": "Less",
     "more": "More",
     "profile": "GitHub profile",
@@ -119,7 +132,59 @@
   "footer": {
     "email": "Email",
     "kofi": "Ko-fi",
-    "source": "Source"
+    "source": "Source",
+    "lastUpdated": "Last updated {date}"
+  },
+  "social": {
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "x": "X",
+    "instagram": "Instagram",
+    "kofi": "Ko-fi",
+    "email": "Email"
+  },
+  "sound": {
+    "label": "Sounds",
+    "mute": "Mute sounds",
+    "unmute": "Unmute sounds"
+  },
+  "palette": {
+    "placeholder": "Type a command or search…",
+    "empty": "No results found.",
+    "groups": {
+      "pages": "Pages",
+      "projects": "Projects",
+      "writing": "Writing",
+      "links": "Links",
+      "actions": "Actions"
+    },
+    "pages": {
+      "home": "Home",
+      "projects": "Projects",
+      "writing": "Writing"
+    },
+    "actions": {
+      "themeSystem": "Theme: System",
+      "themeLight": "Theme: Light",
+      "themeDark": "Theme: Dark",
+      "muteSounds": "Mute sounds",
+      "unmuteSounds": "Unmute sounds",
+      "switchLanguage": "Switch language",
+      "copyEmail": "Copy email address"
+    },
+    "hints": {
+      "navigate": "navigate",
+      "select": "select",
+      "close": "close"
+    }
+  },
+  "linkPreview": {
+    "mailHint": "Opens your email app",
+    "profileOn": "Profile on {platform}"
+  },
+  "greeting": {
+    "hello": "Hello",
+    "hola": "Hola"
   },
   "notFound": {
     "title": "Nothing here. Yet.",

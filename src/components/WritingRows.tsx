@@ -14,7 +14,7 @@ export function WritingRows({ limit }: { limit?: number }) {
 
   return (
     <>
-      <ul>
+      <ul className="dim-list">
         {posts.map((post) => (
           <LeaderRow
             key={post.slug}
