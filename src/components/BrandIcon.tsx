@@ -10,7 +10,8 @@ export const fillGlyphs = {
 } as const;
 
 export const strokeGlyphs = {
-  mail: "M4 6h16v12H4zM4 7l8 6 8-6",
+  mail: "M4.5 4.75h15A2.25 2.25 0 0 1 21.75 7v10a2.25 2.25 0 0 1-2.25 2.25h-15A2.25 2.25 0 0 1 2.25 17V7a2.25 2.25 0 0 1 2.25-2.25Zm-1.75 2 8 6.15a2 2 0 0 0 2.5 0l8-6.15",
+  arrowRight: "M4 12h15m-6-6 6 6-6 6",
   arrowUpRight: "M7 17 17 7M8 7h9v9",
   external: "M7 17 17 7M7 7h10v10",
   sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4",

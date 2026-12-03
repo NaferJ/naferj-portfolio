@@ -31,19 +31,13 @@ function assertLocalHttpUrl(value, label) {
 assertLocalHttpUrl(origin, "origin");
 assertLocalHttpUrl(debuggerUrl, "debuggerUrl");
 
-// Keep this list in sync with SITE_PREVIEWS / pagePreview in src/data/link-previews.ts.
+// Keep this list in sync with SITE_PREVIEWS in src/data/link-previews.ts.
 const LOCAL_PAGES = [
   ["naferj", "/en"],
-  ["page-projects", "/en/projects"],
-  ["page-writing", "/en/writing"],
-  ["page-why-my-portfolio-looks-simple", "/en/writing/why-my-portfolio-looks-simple"],
 ];
 
 const EXTERNAL_SITES = [
-  ["github-naferj", "https://github.com/NaferJ"],
-  ["github-portfolio", "https://github.com/NaferJ/naferj-portfolio"],
   ["github-pr16", "https://github.com/NaferJ/luisardito-frontend/pull/16"],
-  ["kofi", "https://ko-fi.com/naferj"],
   ["talentlylab", "https://talentlylab.com.ar"],
   ["ecobite", "https://ecobite-api-portal.vercel.app"],
   ["luisardito-shop", "https://luisardito.com/shop"],

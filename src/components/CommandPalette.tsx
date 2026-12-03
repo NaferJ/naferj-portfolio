@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { ProjectIcon } from "@/components/ProjectIcon";
 import { BrandIcon, type BrandIconName } from "@/components/BrandIcon";
 import { SocialIcon } from "@/components/SocialIcon";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -91,7 +92,7 @@ export function CommandPalette() {
         group: "projects",
         label: name,
         keywords: `${project.slug} ${project.stack.join(" ")}`,
-        icon: <BrandIcon name="globe" className="size-3.5" />,
+        icon: project.icon ? <ProjectIcon project={project} size={16} /> : <BrandIcon name="globe" className="size-3.5" />,
         run: () => router.push(`/projects#${project.slug}`),
       });
     }

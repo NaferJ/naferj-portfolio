@@ -50,6 +50,15 @@
     "sampleNotice": "This is an editable example, not a shipped project. Replace the name, stack, and case study with your own work.",
     "empty": "New work will appear here soon."
   },
+  "toolkit": {
+    "title": "Toolkit",
+    "design": "Design",
+    "build": "Build",
+    "style": "Styling",
+    "data": "Data",
+    "ship": "Ship",
+    "ai": "AI"
+  },
   "projectCopy": {
     "ecobite": {
       "name": "EcoBite",
@@ -181,10 +190,6 @@
   "linkPreview": {
     "mailHint": "Opens your email app",
     "profileOn": "Profile on {platform}"
-  },
-  "greeting": {
-    "hello": "Hello",
-    "hola": "Hola"
   },
   "notFound": {
     "title": "Nothing here. Yet.",

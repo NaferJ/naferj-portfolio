@@ -37,7 +37,7 @@ export function TopBar() {
   return (
     <header className="topbar relative z-10">
       <div className="mx-auto flex h-14 max-w-[680px] items-center justify-between px-5 sm:h-16 sm:px-6">
-        <Link href="/" data-no-preview className="text-[15px] font-semibold tracking-tight text-fg">
+        <Link href="/" className="text-[15px] font-semibold tracking-tight text-fg">
           NaferJ
         </Link>
         <div className="flex items-center gap-1 sm:gap-1.5">
@@ -69,7 +69,6 @@ export function TopBar() {
             href={pathname}
             locale={otherLocale}
             hrefLang={otherLocale}
-            data-no-preview
             className="text-link mr-1 text-[13px] text-muted sm:mr-2"
             aria-label={t("switchLanguage")}
           >

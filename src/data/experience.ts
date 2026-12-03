@@ -23,10 +23,18 @@ type ExperienceSource = Omit<Experience, "period" | "roles" | "summary"> & {
   summary?: Localized<string>;
 };
 
-const period = (from: string, to: string): Localized<string> => ({
-  en: `${from} to ${to}`,
-  es: to === "Present" ? `${from} a la fecha` : `${from} a ${to}`,
-});
+const monthOptions = { month: "short", year: "numeric", timeZone: "UTC" } as const;
+const english = new Intl.DateTimeFormat("en", monthOptions);
+const spanish = new Intl.DateTimeFormat("es", monthOptions);
+
+function period(from: string, to: string): Localized<string> {
+  const start = new Date(from + "-01T00:00:00Z");
+  if (to === "Present") {
+    return { en: `${english.format(start)} – Present`, es: `${spanish.format(start)} – actualidad` };
+  }
+  const end = new Date(to + "-01T00:00:00Z");
+  return { en: english.formatRange(start, end), es: spanish.formatRange(start, end) };
+}
 
 const role = (en: string, es: string, from: string, to: string): Localized<ExperienceRole> => {
   const p = period(from, to);
@@ -44,12 +52,12 @@ const experienceData: ExperienceSource[] = [
     previewImage: "/previews/talentlylab.png",
     projects: ["ecobite"],
     current: true,
-    period: period("Oct 2026", "Present"),
+    period: period("2026-10", "Present"),
     roles: [
       role(
         "Backend Developer (work simulation) · EcoBite",
         "Desarrollador backend (simulación laboral) · EcoBite",
-        "Oct 2026",
+        "2026-10",
         "Present",
       ),
     ],
@@ -59,21 +67,21 @@ const experienceData: ExperienceSource[] = [
     logo: "/logos/poxyram.svg",
     href: "https://www.instagram.com/poxyram/",
     projects: ["poxyram"],
-    period: period("Jun 2026", "Aug 2026"),
-    roles: [role("Backend Engineer · Contract", "Ingeniero de backend · Contrato", "Jun 2026", "Aug 2026")],
+    period: period("2026-06", "2026-08"),
+    roles: [role("Backend Engineer · Contract", "Ingeniero de backend · Contrato", "2026-06", "2026-08")],
   },
   {
     company: "RedLink Agency",
     logo: "/logos/redlink.png",
     href: "https://www.redlinkagency.com/",
     projects: ["redlink-agency"],
-    period: period("Apr 2026", "Jun 2026"),
+    period: period("2026-04", "2026-06"),
     roles: [
       role(
         "Co-founder & Lead Developer",
         "Cofundador y desarrollador principal",
-        "Apr 2026",
-        "Jun 2026",
+        "2026-04",
+        "2026-06",
       ),
     ],
   },
@@ -82,10 +90,10 @@ const experienceData: ExperienceSource[] = [
     logo: "/logos/lm-soluciones.svg",
     href: "https://www.lmsoluciones.co/",
     previewImage: "/previews/lmsoluciones.png",
-    period: period("Oct 2023", "Oct 2025"),
+    period: period("2023-10", "2025-10"),
     roles: [
-      role("Web Developer", "Desarrollador web", "Apr 2024", "Oct 2025"),
-      role("Technical Support Apprentice", "Aprendiz de soporte técnico", "Oct 2023", "Mar 2024"),
+      role("Web Developer", "Desarrollador web", "2024-04", "2025-10"),
+      role("Technical Support Apprentice", "Aprendiz de soporte técnico", "2023-10", "2024-03"),
     ],
   },
 ];

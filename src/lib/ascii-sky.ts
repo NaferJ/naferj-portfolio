@@ -6,11 +6,8 @@
 // cell gets a glyph chosen from luminance (darkening curve, sparse floor),
 // Sobel edge direction on a box-blurred luminance field, and sparkle
 // overrides. Glyphs are painted white from an atlas, then tinted per cell
-// with a processed artwork color via a source-in composite, so every glyph
-// carries its own cell's real color (saturation boost + lift in dark mode,
-// clamped-lightness HSL in light mode).
-
-export type SkyThemeName = "dark" | "light";
+// with the sampled artwork color via a source-in composite. The light
+// palette lifts the deepest shadows while retaining the artwork highlights.
 
 const RAMP = " .'`:-~=+*x%#";
 const DIR_GLYPHS = ["-", "\\", "|", "/"];
@@ -20,10 +17,7 @@ const SLOT_DOT = GLYPHS.indexOf(".");
 const RAMP_SLOTS = [...RAMP].map((glyph) => (glyph === " " ? -1 : GLYPHS.indexOf(glyph)));
 const DIR_SLOTS = DIR_GLYPHS.map((glyph) => GLYPHS.indexOf(glyph));
 
-const TWINKLE_COLOR: Record<SkyThemeName, string> = {
-  dark: "#fff7ea",
-  light: "#6d4fc4",
-};
+const TWINKLE_COLOR = "#fff7ea";
 
 const FONT_CSS_PX = 10;
 const LINE_CSS_PX = 11;
@@ -34,12 +28,7 @@ const EDGE_LUMA_MIN = 0.18;
 const STAR_LUMA_MIN = 0.82;
 const LUT_SIZE = 32;
 
-const DARK_SATURATION = 1.5;
-const LIGHT_SATURATION = 1.0;
-const LIGHT_L_MIN = 0.32;
-const LIGHT_L_MAX = 0.58;
-const LIGHT_HUE_ANCHOR: readonly [number, number, number] = [123, 92, 192];
-const LIGHT_HUE_MIX = 0.2;
+const SATURATION = 1.5;
 
 const DEFAULT_DRIFT = { panX: 0.02, panY: 0.013, zoom: 0.02, periodX: 47, periodY: 61, periodZoom: 53 };
 
@@ -88,82 +77,48 @@ function clampByte(value: number): number {
   return value < 0 ? 0 : value > 255 ? 255 : value;
 }
 
-// Dark theme: strong saturation boost around the channel mean so the
-// artwork's gold hair, lilac wings and pink accents stay vivid on the
-// near-black page background.
-function processDarkChannel(r: number, g: number, b: number, out: Uint8Array, offset: number): void {
+function tintCell(r: number, g: number, b: number, out: Uint8Array, offset: number): void {
   const mean = (r + g + b) / 3;
-  out[offset] = clampByte(mean + (r - mean) * DARK_SATURATION);
-  out[offset + 1] = clampByte(mean + (g - mean) * DARK_SATURATION);
-  out[offset + 2] = clampByte(mean + (b - mean) * DARK_SATURATION);
+  out[offset] = clampByte(mean + (r - mean) * SATURATION);
+  out[offset + 1] = clampByte(mean + (g - mean) * SATURATION);
+  out[offset + 2] = clampByte(mean + (b - mean) * SATURATION);
 }
 
-function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
-  const rn = r / 255;
-  const gn = g / 255;
-  const bn = b / 255;
-  const max = Math.max(rn, gn, bn);
-  const min = Math.min(rn, gn, bn);
-  const l = (max + min) / 2;
-  if (max === min) return [0, 0, l];
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  let h: number;
-  if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
-  else if (max === gn) h = ((bn - rn) / d + 2) / 6;
-  else h = ((rn - gn) / d + 4) / 6;
-  return [h, s, l];
-}
-
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
-  if (s === 0) {
-    const v = Math.round(l * 255);
-    return [v, v, v];
-  }
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  const hue = (t: number): number => {
-    let tt = t;
-    if (tt < 0) tt += 1;
-    if (tt > 1) tt -= 1;
-    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
-    if (tt < 1 / 2) return q;
-    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
-    return p;
-  };
-  return [
-    Math.round(hue(h + 1 / 3) * 255),
-    Math.round(hue(h) * 255),
-    Math.round(hue(h - 1 / 3) * 255),
-  ];
-}
-
-// Light theme: keep the source saturation, clamp lightness into a readable
-// band on white, then pull hues toward the artwork's violet family so no
-// stray rainbow colors appear.
-function processLightChannel(r: number, g: number, b: number, out: Uint8Array, offset: number): void {
-  const [h, s, l] = rgbToHsl(r, g, b);
-  const nl = Math.min(LIGHT_L_MAX, Math.max(LIGHT_L_MIN, l));
-  const ns = Math.min(1, s * LIGHT_SATURATION);
-  const [nr, ng, nb] = hslToRgb(h, ns, nl);
-  out[offset] = Math.round(nr * (1 - LIGHT_HUE_MIX) + LIGHT_HUE_ANCHOR[0] * LIGHT_HUE_MIX);
-  out[offset + 1] = Math.round(ng * (1 - LIGHT_HUE_MIX) + LIGHT_HUE_ANCHOR[1] * LIGHT_HUE_MIX);
-  out[offset + 2] = Math.round(nb * (1 - LIGHT_HUE_MIX) + LIGHT_HUE_ANCHOR[2] * LIGHT_HUE_MIX);
-}
-
-function buildColorLut(theme: SkyThemeName): Uint8Array {
+function buildColorLut(): Uint8Array {
   const lut = new Uint8Array(LUT_SIZE * LUT_SIZE * LUT_SIZE * 3);
-  const process = theme === "light" ? processLightChannel : processDarkChannel;
   for (let ri = 0; ri < LUT_SIZE; ri++) {
     for (let gi = 0; gi < LUT_SIZE; gi++) {
       for (let bi = 0; bi < LUT_SIZE; bi++) {
         const offset = ((ri << 10) | (gi << 5) | bi) * 3;
-        process(ri * 8 + 4, gi * 8 + 4, bi * 8 + 4, lut, offset);
+        tintCell(ri * 8 + 4, gi * 8 + 4, bi * 8 + 4, lut, offset);
       }
     }
   }
   return lut;
 }
+
+const COLOR_LUT = buildColorLut();
+
+function buildLightPalette(): Uint8Array {
+  const colors = COLOR_LUT.slice();
+  for (let i = 0; i < colors.length; i += 3) {
+    const r = colors[i];
+    const g = colors[i + 1];
+    const b = colors[i + 2];
+    const brightest = Math.max(r, g, b);
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    // Fade the lift out of the midtones. The peak-channel limit protects
+    // saturated accents that have low luminance despite their vivid color.
+    const shadow = Math.max(0, Math.min(1, (130 - luma) / 60, (172 - brightest) / 48));
+    const lift = Math.round(30 * shadow);
+    colors[i] = r + lift;
+    colors[i + 1] = g + lift;
+    colors[i + 2] = b + lift;
+  }
+  return colors;
+}
+
+const LIGHT_COLOR_LUT = buildLightPalette();
 
 export class AsciiSkyRenderer {
   private readonly canvas: HTMLCanvasElement;
@@ -171,7 +126,6 @@ export class AsciiSkyRenderer {
   private readonly options: Required<Omit<AsciiSkyOptions, "imageSrc">> & { imageSrc: string };
 
   private image: HTMLImageElement | null = null;
-  private theme: SkyThemeName = "dark";
   private ready = false;
 
   private dpr = 1;
@@ -191,7 +145,6 @@ export class AsciiSkyRenderer {
   private twinkleAtlas: HTMLCanvasElement | null = null;
   private twinkleCtx: CanvasRenderingContext2D | null = null;
 
-  private colorLut: Uint8Array = buildColorLut("dark");
   private fontStack = "monospace";
 
   private lumRaw: Float32Array = new Float32Array(0);
@@ -226,22 +179,11 @@ export class AsciiSkyRenderer {
     this.image = image;
     this.fontStack = monoFontStack();
     this.measureCtx = document.createElement("canvas").getContext("2d");
-    this.setThemeInternal(this.theme);
     this.ready = true;
   }
 
   get isReady(): boolean {
     return this.ready && this.image !== null;
-  }
-
-  setTheme(theme: SkyThemeName): void {
-    this.setThemeInternal(theme);
-    this.rebuildTwinkleAtlas();
-  }
-
-  private setThemeInternal(theme: SkyThemeName): void {
-    this.theme = theme;
-    this.colorLut = buildColorLut(theme);
   }
 
   resize(cssWidth: number, cssHeight: number): void {
@@ -333,7 +275,7 @@ export class AsciiSkyRenderer {
     ctx.clearRect(0, 0, width, height);
     ctx.font = `500 ${this.fontPx}px ${this.fontStack}`;
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = TWINKLE_COLOR[this.theme];
+    ctx.fillStyle = TWINKLE_COLOR;
     const baseline = Math.round(this.tileH * 0.78);
     ctx.fillText("+", 0, baseline);
     ctx.fillText("*", this.tileW, baseline);
@@ -452,7 +394,7 @@ export class AsciiSkyRenderer {
     }
   }
 
-  renderFrame(timeSec: number): void {
+  renderFrame(timeSec: number, light: boolean): void {
     if (!this.isReady || this.cols === 0 || this.rows === 0) return;
     const { frame } = this.sampleAt(timeSec);
     if (frame.data.length === 0) return;
@@ -502,10 +444,10 @@ export class AsciiSkyRenderer {
       }
     }
 
-    // Process the sampled colors per theme, then write them back so the
+    // Process the sampled colors, then write them back so the
     // sample canvas doubles as the per-cell tint layer for source-in.
     const px = frame.data;
-    const lut = this.colorLut;
+    const lut = light ? LIGHT_COLOR_LUT : COLOR_LUT;
     for (let i = 0, o = 0; i < cols * rows; i++, o += 4) {
       const li = (((px[o] >> 3) << 10) | ((px[o + 1] >> 3) << 5) | (px[o + 2] >> 3)) * 3;
       px[o] = lut[li];

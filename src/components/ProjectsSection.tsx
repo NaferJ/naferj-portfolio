@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { ProjectIcon } from "@/components/ProjectIcon";
 import { BrandIcon } from "@/components/BrandIcon";
 import { LeaderRow } from "@/components/LeaderRow";
 import { Link } from "@/i18n/navigation";
@@ -32,7 +33,6 @@ function ProjectCard({ slug }: { slug: string }) {
       <a
         href={href}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        data-no-preview
         className="proj-card group block rounded-xl border border-line bg-surface transition-all duration-300 hover:-translate-y-0.5 hover:border-faint hover:shadow-[0_14px_36px_rgb(0_0_0/0.28)]"
       >
         <div className="relative aspect-[16/10] overflow-hidden rounded-t-[11px] bg-bg">
@@ -46,20 +46,12 @@ function ProjectCard({ slug }: { slug: string }) {
             />
           ) : project.icon ? (
             <span className="flex h-full items-center justify-center">
-              <Image src={project.icon} alt="" width={40} height={40} className="size-10 rounded-lg object-contain opacity-70" />
+              <ProjectIcon project={project} size={40} className="rounded-lg" />
             </span>
           ) : null}
         </div>
         <div className="flex items-center gap-2.5 px-3.5 pb-3.5 pt-3">
-          {project.icon ? (
-            <Image
-              src={project.icon}
-              alt=""
-              width={18}
-              height={18}
-              className="size-[18px] shrink-0 rounded-[4px] object-contain"
-            />
-          ) : null}
+          <ProjectIcon project={project} />
           <span className="min-w-0">
             <span className="block truncate text-[14px] font-medium text-fg">{name}</span>
             <span className="mt-0.5 block truncate text-[12.5px] text-muted">{description}</span>
@@ -114,19 +106,12 @@ export function ProjectsSection() {
               return (
                 <LeaderRow
                   key={project.slug}
+                  preview
                   href={project.href}
                   to={project.href ? undefined : `/projects#${project.slug}`}
                   label={
                     <span className="inline-flex min-w-0 items-center gap-2 align-[-0.1em]">
-                      {project.icon ? (
-                        <Image
-                          src={project.icon}
-                          alt=""
-                          width={18}
-                          height={18}
-                          className="inline-block size-[18px] shrink-0 rounded-[4px] object-contain"
-                        />
-                      ) : null}
+                      <ProjectIcon project={project} />
                       <span className="min-w-0 truncate">{name}</span>
                     </span>
                   }

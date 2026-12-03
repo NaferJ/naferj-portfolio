@@ -33,9 +33,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Section label={t("collections")}>
         <Collections />
       </Section>
-      <Section label={t("experience")}>
-        <Experience />
-      </Section>
+      <Experience />
       <ProjectsSection />
       <Section label={t("howIWork")}>
         <HowIWork />

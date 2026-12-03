@@ -19,7 +19,7 @@
     "intro": "Desarrollador full stack que construye de extremo a extremo — desde la base de datos hasta el despliegue, más algún proyecto paralelo de vez en cuando.",
     "currentWorkPrefix": "Actualmente ingeniero de backend en",
     "currentWorkDescription": "construyendo la API, la base de datos y el portal para desarrolladores de una plataforma de delivery de comida sustentable.",
-    "contact": "Puedes escribirme en <github>GitHub</github>, <x>X</x>, <instagram>Instagram</instagram> y <linkedin>LinkedIn</linkedin>, o por <email>correo</email>.",
+    "contact": "Puedes escribirme en <github>GitHub</github>, <x>X (Twitter)</x>, <instagram>Instagram</instagram> y <linkedin>LinkedIn</linkedin>, o por <email>correo</email>.",
     "copyEmail": "Copiar dirección de correo",
     "emailCopied": "Correo copiado"
   },
@@ -49,6 +49,15 @@
     "viewGrid": "Cuadrícula",
     "sampleNotice": "Este es un ejemplo editable, no un proyecto publicado. Reemplaza el nombre, el stack y el caso de estudio con tu propio trabajo.",
     "empty": "Nuevo trabajo aparecerá aquí pronto."
+  },
+  "toolkit": {
+    "title": "Herramientas",
+    "design": "Diseño",
+    "build": "Desarrollo",
+    "style": "Estilos",
+    "data": "Datos",
+    "ship": "Despliegue",
+    "ai": "IA"
   },
   "projectCopy": {
     "ecobite": {
@@ -138,7 +147,7 @@
   "social": {
     "github": "GitHub",
     "linkedin": "LinkedIn",
-    "x": "X",
+    "x": "X (Twitter)",
     "instagram": "Instagram",
     "kofi": "Ko-fi",
     "email": "Correo"
@@ -181,10 +190,6 @@
   "linkPreview": {
     "mailHint": "Abre tu aplicación de correo",
     "profileOn": "Perfil en {platform}"
-  },
-  "greeting": {
-    "hello": "Hello",
-    "hola": "Hola"
   },
   "notFound": {
     "title": "Nada aquí. Todavía.",

@@ -32,6 +32,8 @@ export function AsciiSky({ className, imageSrc, focusX, focusY, zoom, drift, dri
     let currentT = 8;
     let intersecting = true;
     let ready = false;
+    const root = document.documentElement;
+    let light = root.dataset.theme === "light";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const frame = (now: number) => {
@@ -39,12 +41,20 @@ export function AsciiSky({ className, imageSrc, focusX, focusY, zoom, drift, dri
       if (now - lastFrame < FRAME_MS) return;
       lastFrame = now;
       currentT = (now - startTime) / 1000;
-      renderer.renderFrame(currentT);
+      renderer.renderFrame(currentT, light);
     };
 
     const renderStatic = () => {
-      if (ready) renderer.renderFrame(currentT);
+      if (ready) renderer.renderFrame(currentT, light);
     };
+
+    const themeObserver = new MutationObserver(() => {
+      const next = root.dataset.theme === "light";
+      if (light === next) return;
+      light = next;
+      renderStatic();
+    });
+    themeObserver.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
     const sync = () => {
       const shouldRun =
@@ -81,13 +91,6 @@ export function AsciiSky({ className, imageSrc, focusX, focusY, zoom, drift, dri
     const onVisibilityChange = () => sync();
     document.addEventListener("visibilitychange", onVisibilityChange);
 
-    const themeObserver = new MutationObserver(() => {
-      const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-      renderer.setTheme(theme);
-      if (reducedMotion || getSkyPaused() || raf === 0) renderStatic();
-    });
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
     const unsubscribe = subscribeSkyPaused(sync);
 
     renderer
@@ -98,9 +101,7 @@ export function AsciiSky({ className, imageSrc, focusX, focusY, zoom, drift, dri
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
         if (width > 0 && height > 0) renderer.resize(width, height);
-        const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-        renderer.setTheme(theme);
-        if (reducedMotion) renderer.renderFrame(currentT);
+        renderStatic();
         setShown(true);
         sync();
       })
@@ -112,8 +113,8 @@ export function AsciiSky({ className, imageSrc, focusX, focusY, zoom, drift, dri
       disposed = true;
       if (raf !== 0) cancelAnimationFrame(raf);
       resizeObserver.disconnect();
-      intersectionObserver.disconnect();
       themeObserver.disconnect();
+      intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       unsubscribe();
     };

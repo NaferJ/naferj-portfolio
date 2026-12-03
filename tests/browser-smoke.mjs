@@ -4,6 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getPosts } from "../src/data/writing.ts";
 import { site } from "../src/data/site.ts";
+import { getExperience } from "../src/data/experience.ts";
+import { getProjects } from "../src/data/projects.ts";
+import { technologies } from "../src/data/technologies.ts";
 
 const origin = process.argv[2] ?? "http://localhost:3100";
 const debuggerUrl = process.argv[3] ?? "http://127.0.0.1:9223";
@@ -177,12 +180,44 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('.theme-pill [role=\"radio\"]').length"), 3, "theme pill has three radios");
   const checkedLabel = `document.querySelector('.theme-pill [role="radio"][aria-checked="true"]').getAttribute('aria-label')`;
   assert.equal(await evaluate(checkedLabel), "System", "system option checked by default");
+  const sky = "document.querySelector('.sky-mask-home canvas')";
+  await waitFor(`${sky}.classList.contains('opacity-100')`);
+  const skyPixels = `${sky}.getContext('2d').getImageData(0, 0, ${sky}.width, ${sky}.height).data`;
+  await evaluate(`window.darkSky = ${skyPixels}; true`);
 
   await evaluate(`document.querySelector('.theme-pill [role="radio"][aria-checked="true"]').focus()`);
   await pressKey("ArrowRight", "ArrowRight", 39);
   await waitFor(`${checkedLabel} === 'Light'`);
   await waitFor(`document.documentElement.dataset.theme === 'light'`);
   assert.equal(await evaluate("localStorage.getItem('naferj-theme')"), "light", "theme choice persisted");
+  const palette = await evaluate(`(() => {
+    const dark = window.darkSky;
+    const light = ${skyPixels};
+    let opaque = 0, lifted = 0, unchanged = 0, deepened = 0, chromatic = 0, dominantSame = 0, changedShapes = 0;
+    for (let i = 0; i < dark.length; i += 4) {
+      if (dark[i + 3] !== light[i + 3]) changedShapes++;
+      if (dark[i + 3] < 180) continue;
+      opaque++;
+      const darkPeak = Math.max(dark[i], dark[i + 1], dark[i + 2]);
+      const lightPeak = Math.max(light[i], light[i + 1], light[i + 2]);
+      if (lightPeak > darkPeak + 3) lifted++;
+      else if (lightPeak >= darkPeak - 3) unchanged++;
+      if (lightPeak < darkPeak - 5) deepened++;
+      const darkChroma = darkPeak - Math.min(dark[i], dark[i + 1], dark[i + 2]);
+      const lightChroma = lightPeak - Math.min(light[i], light[i + 1], light[i + 2]);
+      if (darkChroma <= 20 || lightChroma <= 20) continue;
+      chromatic++;
+      const darkDominant = [dark[i], dark[i + 1], dark[i + 2]].indexOf(darkPeak);
+      const lightDominant = [light[i], light[i + 1], light[i + 2]].indexOf(lightPeak);
+      if (darkDominant === lightDominant) dominantSame++;
+    }
+    delete window.darkSky;
+    return { opaque, lifted, unchanged, deepened, chromatic, dominantSame, changedShapes };
+  })()`);
+  assert.ok(palette.opaque > 0 && palette.lifted > 0 && palette.unchanged > 0, "light render lifts shadows while preserving highlights");
+  assert.equal(palette.deepened, 0, "light render never deepens the artwork");
+  assert.ok(palette.chromatic > 0 && palette.dominantSame / palette.chromatic > 0.95, "dominant artwork hues are preserved");
+  assert.equal(palette.changedShapes, 0, "glyph geometry stays fixed");
   assert.equal(await evaluate(`document.querySelector('meta[name="theme-color"]').getAttribute('content')`), "#fdfcfb", "meta theme-color follows light");
   assert.equal(await evaluate("document.activeElement.getAttribute('aria-label')"), "Light", "roving tabindex moves focus");
 
@@ -264,19 +299,37 @@ try {
   await waitFor(`${paletteDialog}.open === false`);
   console.log("PASS command palette open, filter, escape, focus return, and Ctrl+K");
 
-  // Experience accordion: first (current) entry open by default, several can
-  // be open at once, aria-expanded tracks state.
-  const expButtons = `[...document.querySelectorAll('.exp-row')]`;
-  assert.equal(await evaluate(`${expButtons}.length`), 4, "four experience entries");
-  assert.equal(await evaluate(`${expButtons}[0].getAttribute('aria-expanded')`), "true", "current entry open by default");
-  assert.equal(await evaluate(`${expButtons}[1].getAttribute('aria-expanded')`), "false", "older entry collapsed");
-  await evaluate(`${expButtons}[1].click()`);
-  await waitFor(`${expButtons}[1].getAttribute('aria-expanded') === 'true'`);
-  assert.equal(await evaluate(`${expButtons}[0].getAttribute('aria-expanded')`), "true", "multiple entries can stay open");
-  assert.equal(await evaluate(`Boolean(document.getElementById(${expButtons}[1].getAttribute('aria-controls')))`), true, "accordion panel wired via aria-controls");
-  await evaluate(`${expButtons}[1].click()`);
-  await waitFor(`${expButtons}[1].getAttribute('aria-expanded') === 'false'`);
-  console.log("PASS experience accordion");
+  await evaluate("document.querySelector('#experience').scrollIntoView({block: 'center'})");
+  await waitFor("[...document.querySelectorAll('.experience-company img')].every(img => img.complete && img.naturalWidth)");
+  const workHistory = await evaluate(`[...document.querySelectorAll('.experience-row')].map(row => {
+    const heading = row.querySelector('h3');
+    const link = heading.querySelector('a');
+    return {
+      company: heading.querySelector('.company-name').textContent,
+      href: link?.getAttribute('href') ?? null,
+      logo: heading.querySelector('img') !== null,
+      roles: [...row.querySelectorAll('.experience-position')].map(position => ({
+        role: position.firstElementChild.textContent,
+        period: position.lastElementChild.textContent,
+      })),
+    };
+  })`);
+  assert.deepEqual(workHistory, getExperience(locale).map(entry => ({
+    company: entry.company, href: entry.href ?? null, logo: true, roles: entry.roles,
+  })), "company links and logos precede each distinct role and date range");
+  const linkedExperience = getExperience(locale).filter((entry) => entry.href).length;
+  assert.equal(await evaluate("document.querySelectorAll('.experience-company a[data-preview]').length"), linkedExperience, "linked experience rows opt into previews");
+  const experiencePoint = await evaluate(`(() => {
+    const anchor = document.querySelector('.experience-company a[data-preview]');
+    const rect = anchor.getBoundingClientRect();
+    return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) };
+  })()`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: experiencePoint.x, y: experiencePoint.y });
+  await waitFor(`Boolean(document.querySelector('.link-preview-card.is-shown'))`);
+  assert.equal(await evaluate("document.querySelector('.link-preview-card .lp-title')?.textContent"), "Talently Lab", "experience link preview shows the company");
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1410, y: experiencePoint.y });
+  await waitFor(`!document.querySelector('.link-preview-card.is-shown')`);
+  console.log("PASS experience links, work history, and previews");
 
   // Projects list/grid toggle with persistence.
   const viewRadios = `[...document.querySelectorAll('.segmented [role="radio"]')]`;
@@ -312,6 +365,11 @@ try {
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: linkPoint.x, y: linkPoint.y });
   await waitFor(`Boolean(document.querySelector('.link-preview-card.is-shown'))`);
   const previewTitle = await evaluate("document.querySelector('.link-preview-card .lp-title')?.textContent ?? ''");
+  await waitFor(`(() => {
+    const rect = document.querySelector('.link-preview-card').getBoundingClientRect();
+    return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+  })()`);
+  assert.equal(await evaluate("document.querySelectorAll('footer [data-preview], .social-hit[data-preview], a[href*=writing][data-preview]').length"), 0);
   assert.ok(previewTitle.length > 0, "preview card shows a title");
   // Move into the right margin outside the content column: guaranteed
   // non-anchor so the card must hide.
@@ -322,10 +380,10 @@ try {
 
   const checkViewport = async (width) => {
     await viewport(width, 900);
-    const routesAtWidth = [localizedPath(), localizedPath("/projects"), localizedPath("/writing"), ...(firstArticle ? [firstArticle] : [])];
+    const routesAtWidth = [localizedPath(), "/es", localizedPath("/projects"), localizedPath("/writing"), ...(firstArticle ? [firstArticle] : [])];
     await routesAtWidth.reduce((chain, route) => chain.then(async () => {
       await navigate(route);
-      assert.equal(await evaluate("document.documentElement.scrollWidth > innerWidth"), false, `no overflow at ${width}: ${route}`);
+      assert.equal(await evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), false, `no overflow at ${width}: ${route}`);
       const chrome = await evaluate(`(() => { const header = document.querySelector('header').getBoundingClientRect(); const wordmark = document.querySelector('header a').getBoundingClientRect(); const theme = document.querySelector('header button').getBoundingClientRect(); return header.width <= innerWidth && wordmark.x >= 0 && theme.right <= innerWidth; })()`);
       assert.equal(chrome, true, `top bar fits at ${width}: ${route}`);
       if (width === 375 && route === localizedPath()) await screenshot("mobile");
@@ -333,6 +391,28 @@ try {
     console.log("PASS viewport", width);
   };
   await [320, 375, 768, 1024, 1440].reduce((chain, width) => chain.then(() => checkViewport(width)), Promise.resolve());
+
+  // Project case studies expose the full lifecycle toolkit represented in the data.
+  await navigate(localizedPath("/projects"));
+  const toolkitRows = await evaluate(`Object.fromEntries([...document.querySelectorAll('article[id]')].map(article => {
+    const toolkit = article.querySelector('section.my-6');
+    return [article.id, {
+      labels: [...(toolkit?.querySelectorAll('dt') ?? [])].map(el => el.textContent.trim()),
+      text: toolkit?.innerText ?? '',
+    }];
+  }))`);
+  const groupOrder = ["design", "build", "style", "data", "ship", "ai"];
+  const groupLabels = { design: "Design", build: "Build", style: "Styling", data: "Data", ship: "Ship", ai: "AI" };
+  for (const project of getProjects()) {
+    const expectedLabels = groupOrder
+      .filter((group) => project.stack.some((name) => technologies[name].group === group))
+      .map((group) => groupLabels[group]);
+    assert.deepEqual(toolkitRows[project.slug]?.labels, expectedLabels, `${project.slug} lifecycle groups`);
+    for (const name of project.stack) {
+      assert.ok(toolkitRows[project.slug]?.text.includes(name), `${project.slug} toolkit includes ${name}`);
+    }
+  }
+  console.log("PASS project lifecycle toolkits");
 
   assert.equal((await safeFetch(`${origin}/en/opengraph-image`)).headers.get("content-type"), "image/png");
   if (!site.indexable || !site.url) assert.match(await safeFetch(`${origin}/robots.txt`).then((response) => response.text()), /Disallow: \//);

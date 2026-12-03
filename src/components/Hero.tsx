@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { SocialIcon, type SocialIconName } from "@/components/SocialIcon";
 import { CopyEmailButton } from "@/components/CopyEmail";
-import { Greeting } from "@/components/Greeting";
 import { site } from "@/data/site";
 
 function ContactLink({
@@ -24,7 +23,7 @@ function ContactLink({
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className="group text-link inline-flex items-baseline gap-1 whitespace-nowrap"
     >
-      <SocialIcon name={icon} className="relative top-px inline-block size-[0.85em] shrink-0" />
+      <SocialIcon name={icon} className="size-[0.95em] self-center" />
       {children}
       {external ? <span className="sr-only"> {t("opensInNewTab")}</span> : null}
     </a>
@@ -37,8 +36,7 @@ export function Hero() {
 
   return (
     <header>
-      <Greeting />
-      <div className="hero-in mt-3 flex items-center gap-3.5" style={{ animationDelay: "60ms" }}>
+      <div className="hero-in flex items-center gap-3.5">
         <Image
           src={site.avatar}
           alt=""
@@ -60,6 +58,7 @@ export function Hero() {
       <p className="hero-in mt-3 text-[17px] leading-7 text-muted" style={{ animationDelay: "240ms" }}>
         {t("currentWorkPrefix")}{" "}
         <a
+          data-preview
           href={site.currentWork.href}
           target="_blank"
           rel="noopener noreferrer"

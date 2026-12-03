@@ -12,7 +12,7 @@ export function HowIWork() {
       {items.map((item) => {
         const label = (
           <span className="inline-flex min-w-0 items-center gap-1.5">
-            <span className="min-w-0 truncate">{item.name}</span>
+            <span className="min-w-0">{item.name}</span>
             {item.href ? (
               <BrandIcon name="arrowUpRight" className="size-3 shrink-0 text-faint transition-colors group-hover:text-fg" />
             ) : null}
@@ -22,9 +22,10 @@ export function HowIWork() {
           <LeaderRow
             key={item.name}
             href={item.href}
+            preview
             label={label}
             right={
-              <span className={`pill ${item.statusKind === "live" ? "pill-live" : "pill-building"}`}>
+              <span className={`status-badge status-${item.statusKind}`}>
                 {item.status}
               </span>
             }

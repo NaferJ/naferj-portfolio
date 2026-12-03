@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { ProjectToolkit } from "@/components/ProjectToolkit";
+import { ProjectIcon } from "@/components/ProjectIcon";
 import { BrandIcon } from "@/components/BrandIcon";
 import type { Project } from "@/data/projects";
 
@@ -22,15 +24,7 @@ export function ProjectArticle({ project }: { project: Project }) {
       ) : null}
 
       <div className="flex items-center gap-4">
-        {project.icon ? (
-          <Image
-            src={project.icon}
-            alt=""
-            width={44}
-            height={44}
-            className="size-11 shrink-0 rounded-xl object-contain ring-1 ring-line"
-          />
-        ) : null}
+        <ProjectIcon project={project} size={44} className="rounded-xl ring-1 ring-line" />
         <div className="min-w-0">
           <h2 className="text-[19px] font-semibold tracking-tight text-fg">{name}</h2>
           <p className="mt-0.5 font-mono text-[11px] tracking-wide text-faint">
@@ -41,15 +35,7 @@ export function ProjectArticle({ project }: { project: Project }) {
 
       {description ? <p className="mt-3 text-[14.5px] leading-7 text-muted">{description}</p> : null}
 
-      {project.stack.length > 0 ? (
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
-          {project.stack.map((tech) => (
-            <li key={tech} className="chip">
-              {tech}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <ProjectToolkit stack={project.stack} />
 
       {project.href ? (
         <p className="mt-4">
