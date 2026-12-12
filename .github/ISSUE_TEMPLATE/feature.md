@@ -1,3 +1,8 @@
+---
+name: Feature request
+about: Describe a feature and the problem it would solve.
+---
+
 ## What
 
 <!-- What portfolio feature or page should be built? -->
@@ -26,15 +31,14 @@
 ## Labels
 
 - Category: `feature`
-- Sprint: `sprint-N`
 
 ## Priority
 
-<!-- Set High, Medium, or Low using the project field. -->
+<!-- Set High, Medium, or Low in Linear. -->
 
-## Board workflow
+## Linear workflow
 
-<!-- Assign NaferJ, add to Project #14, set Status to Todo, and set Priority. -->
+<!-- When triaging a report, check for an existing ticket in portfolio. Assign planned work to NaferJ and select a cycle during planning. -->
 
 ## Milestone
 

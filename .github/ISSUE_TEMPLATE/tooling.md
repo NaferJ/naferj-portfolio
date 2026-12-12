@@ -1,3 +1,8 @@
+---
+name: Tooling request
+about: Describe a development or workflow improvement.
+---
+
 ## What
 
 <!-- What tooling, CI, deployment, or workflow change is needed? -->
@@ -31,15 +36,14 @@
 ## Labels
 
 - Category: `tooling`
-- Sprint: `sprint-N`
 
 ## Priority
 
-<!-- Set High, Medium, or Low using the project field. -->
+<!-- Set High, Medium, or Low in Linear. -->
 
-## Board workflow
+## Linear workflow
 
-<!-- Assign NaferJ, add to Project #14, set Status to Todo, and set Priority. -->
+<!-- When triaging a report, check for an existing ticket in portfolio. Assign planned work to NaferJ and select a cycle during planning. -->
 
 ## Milestone
 

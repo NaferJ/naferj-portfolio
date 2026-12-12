@@ -94,11 +94,6 @@ These checks validate content and mock GitHub responses, including offline behav
 
 ## Project workflow
 
-Project work is tracked in [NaferJ Portfolio Project #14](https://github.com/users/NaferJ/projects/14).
-
-- Status: Todo, In Progress, In Review, Done
-- Priority: High, Medium, Low
-- Category: feature, ops, content, tooling, bug
-- Sprint: tracked with `sprint-N` labels
+Plan work in the [portfolio project in Linear](https://linear.app/naferj/project/portfolio-605aa5dbdfd4). Use the native priority field, one category label, and cycles for sprint planning. GitHub Issues accepts external reports.
 
 The repository owner handles commits, pushes, and pull requests.
