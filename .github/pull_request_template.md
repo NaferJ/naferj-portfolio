@@ -1,6 +1,10 @@
 ## Issue
 
-Closes #
+<!-- Reference the Linear issue, e.g. NAF-24. The branch name embeds the lowercase
+     issue id, which links this PR to the ticket and drives the automatic status
+     transitions. Do not use Closes #NN — GitHub issues are external intake only. -->
+
+NAF-
 
 ## What
 
@@ -39,10 +43,8 @@ Closes #
 ## Labels
 
 - Category: `feature` / `ops` / `content` / `tooling` / `bug`
-- Sprint: `sprint-N`
 
-## Board workflow
+## Linear workflow
 
-- Move the issue card to **In Review** when this PR is opened.
-- The issue card moves to **Done** when the PR merges.
-- Do not add a separate PR card to the project.
+- The linked ticket moves to **In Review** automatically when this PR opens — no manual status updates.
+- The ticket moves to **Done** automatically when this PR merges.
