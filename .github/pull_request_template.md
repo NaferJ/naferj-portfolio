@@ -1,6 +1,11 @@
 ## Issue
 
-Closes #
+<!-- Use Linear's magic words — never a bare NAF-N and never Closes #NN:
+     `Closes NAF-24` when this PR completes the ticket (drives it to Done on merge),
+     `Refs NAF-24` when it is partial work. The branch name embedding the lowercase
+     issue id links the PR to the ticket; the magic word controls the merge automation. -->
+
+Closes NAF-
 
 ## What
 
@@ -39,10 +44,8 @@ Closes #
 ## Labels
 
 - Category: `feature` / `ops` / `content` / `tooling` / `bug`
-- Sprint: `sprint-N`
 
-## Board workflow
+## Linear workflow
 
-- Move the issue card to **In Review** when this PR is opened.
-- The issue card moves to **Done** when the PR merges.
-- Do not add a separate PR card to the project.
+- The linked ticket moves to **In Review** automatically when this PR opens — no manual status updates.
+- The ticket moves to **Done** automatically when this PR merges.

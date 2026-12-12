@@ -54,38 +54,15 @@ Before handing work back, all commands must pass:
 - `npm run typecheck`
 - `npm run build`
 
-## Project board
+## Issue tracking (Linear)
 
-The backlog is tracked in GitHub Project #14: https://github.com/users/NaferJ/projects/14
+The backlog lives in Linear — workspace `NaferJ`, team key `NAF`, project `portfolio`. Issues are created in Linear only, never on GitHub. Follow the global workflow in the user's `AGENTS.md` ("Issue tracking (Linear)") and the `new-issue` skill.
 
-### Fields
-
-- Status — Todo / In Progress / In Review / Done
-- Priority — High / Medium / Low
-- Category — feature / ops / content / tooling / bug
-
-Sprint is tracked with labels such as `sprint-1`.
-
-### Workflow
-
-1. Todo — issue created and planned.
-2. In Progress — branch checked out and implementation underway.
-3. In Review — pull request open and awaiting review.
-4. Done — pull request merged and issue closed.
-
-Always tell the user when moving an issue between statuses.
-
-### Issue checklist
-
-When creating an issue:
-
-1. Assign `NaferJ`.
-2. Add one category label and one sprint label.
-3. Add the issue to Project #14.
-4. Set Priority to High, Medium, or Low using the project field.
-5. Set Status to Todo, then move it to In Progress when coding begins.
-
-Do not create separate project cards for pull requests. The issue card is the source of truth and the PR should link it with `Closes #NN`.
+- Exactly one category label per issue: `feature` `bug` `ops` `content` `tooling`. Priority uses Linear's native field. Sprints are Linear cycles — `sprint-N` labels are retired.
+- Assign every issue to `NaferJ` at creation.
+- Branch names embed the lowercase issue id (e.g. `feat/naf-24-short-slug`). Opening a PR moves the ticket to In Review; merging moves it to Done — no manual status updates. Reference `NAF-N` in PR titles/bodies instead of `Closes #NN`.
+- The templates in `.github/ISSUE_TEMPLATE/` remain the structural reference for a well-written issue.
+- The GitHub Issues tab stays enabled for external reports only — re-file those into Linear and close the original with a pointer comment.
 
 ## Content and launch settings
 
