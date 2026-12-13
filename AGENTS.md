@@ -54,6 +54,13 @@ Before handing work back, all commands must pass:
 - `npm run typecheck`
 - `npm run build`
 
+## Deployment
+
+- `Dockerfile` builds the standalone production image; `docker-compose.yml` is the VPS contract (loopback port `127.0.0.1:3010`, external `ingress-net` network). Do not change the port or network without checking the VPS provisioning.
+- `.github/workflows/prod-cd.yml` builds `ghcr.io/naferj/naferj-portfolio` (amd64 only) on every push to `main` and deploys over SSH. The deploy job is inert until the repository variable `PROD_DEPLOY_ENABLED` is `true`; image builds always run.
+- Analytics are compile-time: the CD build passes `NEXT_PUBLIC_UMAMI_WEBSITE_ID` and `UMAMI_UPSTREAM` from repository variables. Changing a variable only affects images built afterwards.
+- Rollback: `workflow_dispatch` with the previous commit SHA as `image_tag` redeploys that image without rebuilding.
+
 ## Issue tracking (Linear)
 
 The backlog lives in Linear — workspace `NaferJ`, team key `NAF`, project `portfolio`. Issues are created in Linear only, never on GitHub. Follow the global workflow in the user's `AGENTS.md` ("Issue tracking (Linear)") and the `new-issue` skill.
