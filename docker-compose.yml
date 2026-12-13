@@ -1,5 +1,6 @@
 services:
   portfolio:
+    mem_limit: 256m
     container_name: naferj-portfolio
     image: ghcr.io/naferj/naferj-portfolio:${IMAGE_TAG:-main}
     restart: unless-stopped
