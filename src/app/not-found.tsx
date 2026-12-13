@@ -2,9 +2,8 @@ import type { Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Link } from "@/i18n/navigation";
+import { Analytics } from "@/components/Analytics";
 import { SiteShell } from "@/components/SiteShell";
 import { routing } from "@/i18n/routing";
 import { geist, geistMono } from "@/lib/fonts";
@@ -49,7 +48,6 @@ export default async function NotFound() {
           </SiteShell>
         </NextIntlClientProvider>
         <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );
