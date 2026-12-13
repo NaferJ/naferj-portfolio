@@ -1,0 +1,16 @@
+services:
+  portfolio:
+    container_name: naferj-portfolio
+    image: ghcr.io/naferj/naferj-portfolio:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:3010:3000"
+    networks:
+      - ingress-net
+
+networks:
+  ingress-net:
+    external: true

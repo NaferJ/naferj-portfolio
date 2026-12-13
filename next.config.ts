@@ -7,6 +7,7 @@ const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 const umamiUpstream = process.env.UMAMI_UPSTREAM;
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
   headers() {

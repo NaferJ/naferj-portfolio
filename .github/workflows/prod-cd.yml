@@ -1,0 +1,134 @@
+name: CD - Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Existing image tag (commit SHA) to redeploy; leave empty to build the selected ref"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production-deployment
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/naferj/naferj-portfolio
+
+jobs:
+  build:
+    if: inputs.image_tag == ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute image tags
+        id: meta
+        run: |
+          tags="${{ env.IMAGE }}:${{ github.sha }}"
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            tags="${tags},${{ env.IMAGE }}:main"
+          fi
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+            UMAMI_UPSTREAM=${{ vars.UMAMI_UPSTREAM }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: [build]
+    if: always() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.image_tag != '')) && vars.PROD_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
+    steps:
+      - name: Validate PROD SSH inputs
+        shell: bash
+        run: |
+          [ "$PROD_SSH_HOST" != "" ] || { echo "PROD_SSH_HOST missing"; exit 1; }
+          [ "$PROD_SSH_USER" != "" ] || { echo "PROD_SSH_USER missing"; exit 1; }
+          [ "$PROD_SSH_PORT" != "" ] || { echo "PROD_SSH_PORT missing"; exit 1; }
+          [ "$PROD_SSH_KEY" != "" ] || { echo "PROD_SSH_KEY missing"; exit 1; }
+          echo "All required PROD SSH secrets are present."
+        env:
+          PROD_SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          PROD_SSH_USER: ${{ secrets.PROD_SSH_USER }}
+          PROD_SSH_PORT: ${{ secrets.PROD_SSH_PORT }}
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+
+      - name: Deploy with Docker Compose
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        env:
+          IMAGE_TAG: ${{ env.IMAGE_TAG }}
+        with:
+          host: ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          passphrase: ${{ secrets.PROD_SSH_PASSPHRASE }}
+          port: ${{ secrets.PROD_SSH_PORT }}
+          envs: IMAGE_TAG
+          script: |
+            set -e
+            APP_DIR="$HOME/apps/naferj-portfolio"
+            REPO_URL="https://github.com/NaferJ/naferj-portfolio.git"
+            if [ -d "$APP_DIR/.git" ]; then
+              cd "$APP_DIR"
+              git remote set-url origin "$REPO_URL"
+            else
+              mkdir -p "$HOME/apps"
+              cd "$HOME/apps"
+              git clone "$REPO_URL" naferj-portfolio
+              cd naferj-portfolio
+            fi
+            git fetch --depth 1 origin "${IMAGE_TAG}"
+            git reset --hard FETCH_HEAD
+
+            printf 'IMAGE_TAG=%s\n' "${IMAGE_TAG}" > .env
+            if [ -n "${GITHUB_USERNAME}" ]; then
+              printf 'GITHUB_USERNAME=%s\n' "${GITHUB_USERNAME}" >> .env
+            fi
+            chmod 600 .env
+
+            docker compose pull portfolio
+            docker compose up -d --no-build --wait --wait-timeout 120
+            docker compose ps
+
+            for i in 1 2 3 4 5 6; do
+              if curl -fsS -o /dev/null http://127.0.0.1:3010/en; then
+                echo "Loopback health check OK"
+                break
+              fi
+              [ "$i" = 6 ] && { echo "Loopback health check failed"; exit 1; }
+              sleep 5
+            done
+
+            docker image prune -f
