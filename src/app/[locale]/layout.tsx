@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@/components/Analytics";
 import { getDescription, getSiteUrl, site } from "@/data/site";
 import { geist, geistMono } from "@/lib/fonts";
 import { pageAlternates, twitterHandle } from "@/lib/seo";
@@ -81,7 +80,6 @@ export default async function LocaleLayout({
           {children}
         </NextIntlClientProvider>
         <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );
