@@ -14,5 +14,4 @@ npm-debug.log*
 coverage
 Dockerfile
 docker-compose*.yml
-vercel.json
 nul

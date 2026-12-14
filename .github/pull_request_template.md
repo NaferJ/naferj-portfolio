@@ -30,7 +30,6 @@
 
 - CI
 - Dependency review
-- Vercel preview
 
 ## Rollback
 

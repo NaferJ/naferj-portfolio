@@ -9,7 +9,7 @@ FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 # Analytics are compiled into the build. Both values come from repository
-# variables in the CD workflow; empty means the Vercel fallback renders.
+# variables in the CD workflow; empty disables the Umami tracker.
 ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID
 ARG UMAMI_UPSTREAM
 ENV NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID}

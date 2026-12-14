@@ -29,6 +29,10 @@ npm run typecheck
 npm run build
 ```
 
+## Deployment
+
+Production runs as a standalone Next.js Docker container on the VPS. Pushes to `main` build `ghcr.io/naferj/naferj-portfolio` through `.github/workflows/prod-cd.yml`; the SSH deploy runs when the repository variable `PROD_DEPLOY_ENABLED` is `true`. Roll back with the workflow's `image_tag` input set to a previous commit SHA.
+
 ## Structure
 
 ```text
@@ -78,7 +82,7 @@ Add a post to `posts` in `src/data/writing.ts`. The article body supports paragr
 2. Set `site.url` to your real production origin. It is intentionally blank; social preview URLs use localhost during local development.
 3. Add `site.email` if you want the contact button to open an email composer. Otherwise it links to your GitHub profile. Update the contact description to match.
 4. Set `site.indexable` to `true` when your content is ready. Until then, the whole template requests no indexing and the sitemap is empty. Sample detail pages stay excluded even after launch.
-5. Run the verification commands, then build/deploy with the standard Next.js workflow. The generated social image and favicon already match the site design.
+5. Run the verification commands, then deploy through the Docker/CD workflow described above. The generated social image and favicon already match the site design.
 
 The GitHub activity graph is optional and needs no credentials: the public contributions page is fetched server-side and revalidated every six hours. Set `GITHUB_USERNAME` in `.env` to chart a different account. Upstream failures render a fallback link instead of breaking the page.
 

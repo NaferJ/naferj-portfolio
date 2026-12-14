@@ -80,7 +80,7 @@ The backlog lives in Linear — workspace `NaferJ`, team key `NAF`, project `por
 - `src/data/writing.ts` holds typed posts and external publications. `draft: true` excludes a post from listings and direct routes; `sample: true` visibly labels template content. Article headings require unique URL-safe IDs.
 - Writing is local; no CMS or additional publishing credentials are required.
 - GitHub configuration in `.env.example` is optional. The public contribution graph renders without a token; `GITHUB_USERNAME` selects the account. Upstream failures must not crash the portfolio.
-- `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (build-time) enables the self-hosted Umami tracker, served first-party from `/u/script.js` and proxied to `UMAMI_UPSTREAM`. Without it, the Vercel Analytics and Speed Insights components render.
+- `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (build-time) enables the self-hosted Umami tracker, served first-party from `/u/script.js` and proxied to `UMAMI_UPSTREAM`. Without it, no analytics tracker renders.
 
 ## Additional verification
 
